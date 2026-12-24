@@ -1,0 +1,21 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { --bg:#EEF1EE; --surface:#FFFFFF; --ink:#16231C; --muted:#5F6F66; --line:#D9E0DA; --accent:#0E7A53; }
+.dark { --bg:#0E1411; --surface:#17201B; --ink:#E7EEE9; --muted:#8FA196; --line:#27332C; --accent:#3DD598; }
+body { @apply bg-bg text-ink font-sans antialiased; }
+input { @apply bg-transparent outline-none; }
+button:focus-visible, input:focus-visible { @apply ring-2 ring-accent; }
+
+/* Esconde as setinhas dos campos de número */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}

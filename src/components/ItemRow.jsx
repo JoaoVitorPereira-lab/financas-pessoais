@@ -1,0 +1,69 @@
+import { useState } from 'react'
+import NumberField from './NumberField'
+import { brl } from '../utils'
+
+export default function ItemRow({ item, onSave, onRemove, fallbackName = 'Gasto', requireName = false }) {
+  const [editing, setEditing] = useState(false)
+  const [name, setName] = useState(item.name)
+  const [value, setValue] = useState(item.value)
+
+  const start = () => {
+    setName(item.name)
+    setValue(item.value)
+    setEditing(true)
+  }
+
+  const save = (e) => {
+    e.preventDefault()
+    if (!value || (requireName && !name.trim())) return
+    onSave({ ...item, name: name.trim(), value })
+    setEditing(false)
+  }
+
+  if (editing) {
+    return (
+      <li className="py-2">
+        <form
+          onSubmit={save}
+          onKeyDown={(e) => e.key === 'Escape' && setEditing(false)}
+          className="space-y-2"
+        >
+          <div className="flex gap-2">
+            <input
+              autoFocus value={name} onChange={(e) => setName(e.target.value)}
+              placeholder={fallbackName} aria-label="Nome"
+              className="min-w-0 flex-1 rounded-lg border border-line px-3 py-2"
+            />
+            <NumberField
+              value={value} onChange={setValue} prefix="R$" aria-label="Valor"
+              className="w-28 rounded-lg border border-line px-3 py-2"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setEditing(false)} className="rounded-lg px-3 py-1 text-muted hover:bg-line">
+              Cancelar
+            </button>
+            <button className="rounded-lg bg-accent px-4 py-1 font-semibold text-bg">Salvar</button>
+          </div>
+        </form>
+      </li>
+    )
+  }
+
+  return (
+    <li className="flex items-center justify-between py-2">
+      <span>{item.name || fallbackName}</span>
+      <span className="flex items-center gap-1">
+        <span className="mr-2">{brl(item.value)}</span>
+        <button
+          onClick={start} aria-label={`Editar ${item.name || fallbackName}`}
+          className="rounded px-1.5 text-muted hover:text-accent"
+        >✎</button>
+        <button
+          onClick={onRemove} aria-label={`Remover ${item.name || fallbackName}`}
+          className="rounded px-1.5 text-muted hover:text-[#E5484D]"
+        >✕</button>
+      </span>
+    </li>
+  )
+}
