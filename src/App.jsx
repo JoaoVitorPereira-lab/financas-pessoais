@@ -1,33 +1,41 @@
-import Header from './components/Header'
-import Summary from './components/Summary'
-import CardsSection from './components/CardsSection'
-import SplitSection from './components/SplitSection'
-import FixedSection from './components/FixedSection'
-import useFinance from './hooks/useFinance'
+import { configured } from './lib/supabase'
+import useAuth from './hooks/useAuth'
 import useTheme from './hooks/useTheme'
-import { MONTHS } from './constants'
+import AuthScreen from './components/AuthScreen'
+import NewPassword from './components/NewPassword'
+import Dashboard from './Dashboard'
 
 export default function App() {
-  const { months, cursor, setCursor, data, update, go } = useFinance()
   const { theme, toggle } = useTheme()
+  const auth = useAuth()
 
-  const monthName = MONTHS[cursor.m]
-  const monthLabel = `${monthName} de ${cursor.y}`
+  if (!configured) {
+    return (
+      <div className="page-bg grid min-h-screen place-items-center px-4">
+        <div className="max-w-md space-y-2 rounded-2xl border border-line bg-bg p-6">
+          <h1 className="text-xl font-bold">Faltam as chaves do Supabase</h1>
+          <p className="text-muted">
+            Confira se o arquivo <code>.env.local</code> está na raiz do projeto com
+            <code> VITE_SUPABASE_URL</code> e <code>VITE_SUPABASE_PUBLISHABLE_KEY</code>, e reinicie o <code>npm run dev</code>.
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  if (auth.loading) {
+    return <div className="page-bg grid min-h-screen place-items-center text-muted">Carregando…</div>
+  }
+
+  // Quem chega pelo link "esqueci a senha" já tem sessão, por isso essa checagem vem primeiro
+  if (auth.recovery) return <NewPassword auth={auth} theme={theme} onToggleTheme={toggle} />
+
+  if (!auth.session) return <AuthScreen auth={auth} theme={theme} onToggleTheme={toggle} />
 
   return (
-    <div className="min-h-screen">
-      <Header
-        cursor={cursor} setCursor={setCursor} go={go} months={months}
-        theme={theme} onToggleTheme={toggle}
-      />
-      <main className="mx-auto max-w-4xl space-y-8 px-4 py-6">
-        <Summary monthName={monthName} data={data} update={update} />
-        <CardsSection monthLabel={monthLabel} entries={data.entries} update={update} />
-        <div className="grid items-start gap-8 md:grid-cols-2">
-          <SplitSection data={data} update={update} />
-          <FixedSection fixed={data.fixed} update={update} />
-        </div>
-      </main>
-    </div>
+    <Dashboard
+      theme={theme} onToggleTheme={toggle}
+      email={auth.session.user.email} onSignOut={auth.signOut}
+    />
   )
 }

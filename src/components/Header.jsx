@@ -1,9 +1,9 @@
 import { MONTHS } from '../constants'
 import { monthKey } from '../utils'
 
-export default function Header({ cursor, setCursor, go, months, theme, onToggleTheme }) {
+export default function Header({ cursor, setCursor, go, months, theme, onToggleTheme, email, onSignOut }) {
   return (
-    <header className="sticky top-0 z-10 border-b border-line bg-bg/90 backdrop-blur">
+    <header className="sticky top-0 z-10 border-b border-line bg-page/90 backdrop-blur">
       <div className="mx-auto max-w-4xl px-4">
         <div className="flex items-center justify-between gap-3 py-3">
           <div className="flex items-center gap-2">
@@ -15,9 +15,17 @@ export default function Header({ cursor, setCursor, go, months, theme, onToggleT
             <span className="min-w-40 text-center font-bold">{MONTHS[cursor.m]} de {cursor.y}</span>
             <button onClick={() => go(1)} aria-label="Próximo mês" className="rounded-lg px-3 py-2 hover:bg-line">›</button>
           </div>
-          <button onClick={onToggleTheme} className="rounded-full border border-line bg-surface px-3 py-2 text-sm">
-            {theme === 'dark' ? '☀ Claro' : '☾ Escuro'}
-          </button>
+          <div className="flex items-center gap-2">
+            <button onClick={onToggleTheme} className="rounded-full border border-line bg-surface px-3 py-2 text-sm">
+              {theme === 'dark' ? '☀ Claro' : '☾ Escuro'}
+            </button>
+            <button
+              onClick={onSignOut} title={email}
+              className="rounded-full border border-line bg-surface px-3 py-2 text-sm text-muted hover:text-[#E5484D]"
+            >
+              Sair
+            </button>
+          </div>
         </div>
 
         <nav className="flex items-center gap-1 overflow-x-auto pb-3 [scrollbar-width:none]">

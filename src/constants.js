@@ -1,11 +1,7 @@
 export const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
 
-// kind: 'fixo' conta em Gastos fixos, 'lazer' conta em Lazer
-export const CARDS = [
-  { id: 'mercadopago', name: 'Mercado Pago', color: '#009EE3', kind: 'fixo' },
-  { id: 'inter', name: 'Inter', color: '#FF7A00', kind: 'fixo' },
-  { id: 'picpay', name: 'PicPay', color: '#21C25E', kind: 'fixo' },
-]
+// Cores sugeridas ao criar um cartão (dá para escolher qualquer outra também)
+export const COLOR_OPTIONS = ['#009EE3', '#FF7A00', '#21C25E', '#8A05BE', '#E5254A', '#F5C518', '#1F2937', '#0E7A53']
 
 export const SUGGESTIONS = [
   { name: 'Crédito', value: 30 },
@@ -31,7 +27,7 @@ export const DEFAULT = {
   salary: 0,
   vr: 0,
   split: { fixos: 40, lazer: 20, investimento: 30, reserva: 10, viagem: 0 },
-  entries: { mercadopago: [], inter: [], picpay: [] },
+  entries: {},
   fixed: [],
   invested: 0,
   saved: 0,

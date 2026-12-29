@@ -14,7 +14,7 @@ export default function FixedSection({ fixed, update }) {
     update({ fixed: [...fixed, ...missing.map((s) => ({ id: uid(), ...s }))] })
 
   return (
-    <section className="space-y-3">
+    <section id="fixos" className="scroll-mt-32 space-y-3">
       <div className="flex items-baseline justify-between">
         <h2 className="text-lg font-bold">Assinaturas e fixos</h2>
         <span className="text-sm text-muted">{brl(total * 12)}/ano</span>

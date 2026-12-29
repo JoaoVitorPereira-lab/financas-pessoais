@@ -3,9 +3,19 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { --bg:#EEF1EE; --surface:#FFFFFF; --ink:#16231C; --muted:#5F6F66; --line:#D9E0DA; --accent:#0E7A53; }
-.dark { --bg:#0E1411; --surface:#17201B; --ink:#E7EEE9; --muted:#8FA196; --line:#27332C; --accent:#3DD598; }
-body { @apply bg-bg text-ink font-sans antialiased; }
+html { scroll-behavior: smooth; }
+:root { --page:#B9D8C7; --bg:#EEF1EE; --surface:#FFFFFF; --ink:#16231C; --muted:#5F6F66; --line:#D9E0DA; --accent:#0E7A53; }
+.dark { --page:#0A2B20; --bg:#0E1411; --surface:#17201B; --ink:#E7EEE9; --muted:#8FA196; --line:#27332C; --accent:#3DD598; }
+body { @apply bg-page text-ink font-sans antialiased; }
+
+/* Fundo da página, com dois brilhos verdes nos cantos */
+.page-bg {
+  background-color: var(--page);
+  background-image:
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--accent) 35%, transparent), transparent 40%),
+    radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 40%);
+  background-attachment: fixed;
+}
 input { @apply bg-transparent outline-none; }
 button:focus-visible, input:focus-visible { @apply ring-2 ring-accent; }
 
@@ -19,3 +29,20 @@ input[type='number'] {
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
+/* Seletor de cor redondo */
+input[type='color'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: none;
+  cursor: pointer;
+}
+input[type='color']::-webkit-color-swatch-wrapper { padding: 0; }
+input[type='color']::-webkit-color-swatch { border: none; border-radius: 9999px; }
+input[type='color']::-moz-color-swatch { border: none; border-radius: 9999px; }

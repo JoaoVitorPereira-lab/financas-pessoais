@@ -1,0 +1,84 @@
+import { useState } from 'react'
+import { COLOR_OPTIONS } from '../constants'
+
+export default function CardForm({ card, onSave, onDelete, onClose }) {
+  const [name, setName] = useState(card?.name ?? '')
+  const [color, setColor] = useState(card?.color ?? COLOR_OPTIONS[0])
+  const [kind, setKind] = useState(card?.kind ?? 'fixo')
+  const [confirmDelete, setConfirmDelete] = useState(false)
+
+  const submit = (e) => {
+    e.preventDefault()
+    if (!name.trim()) return
+    onSave({ name: name.trim(), color, kind })
+  }
+
+  const kindBtn = (value, label) => (
+    <button
+      type="button" onClick={() => setKind(value)}
+      className={`flex-1 rounded-lg border px-3 py-2 ${kind === value ? 'border-accent bg-accent font-semibold text-bg' : 'border-line text-muted'}`}
+    >
+      {label}
+    </button>
+  )
+
+  return (
+    <div className="fixed inset-0 z-20 flex items-end bg-black/50 sm:items-center sm:justify-center" onClick={onClose}>
+      <form
+        onSubmit={submit} onClick={(e) => e.stopPropagation()}
+        className="w-full space-y-5 rounded-t-2xl bg-surface p-5 sm:max-w-md sm:rounded-2xl"
+      >
+        <h3 className="text-xl font-bold">{card ? 'Editar cartão' : 'Novo cartão'}</h3>
+
+        <label className="block space-y-1">
+          <span className="text-sm text-muted">Nome</span>
+          <input
+            autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Nubank"
+            className="w-full rounded-lg border border-line px-3 py-2 focus:border-accent"
+          />
+        </label>
+
+        <div className="space-y-2">
+          <span className="text-sm text-muted">Cor</span>
+          <div className="flex flex-wrap items-center gap-2">
+            {COLOR_OPTIONS.map((c) => (
+              <button
+                type="button" key={c} onClick={() => setColor(c)} aria-label={`Cor ${c}`}
+                className={`h-8 w-8 rounded-full border-2 ${color === c ? 'border-ink' : 'border-transparent'}`}
+                style={{ background: c }}
+              />
+            ))}
+            <input
+              type="color" value={color} onChange={(e) => setColor(e.target.value)}
+              aria-label="Escolher outra cor" className="h-8 w-8 cursor-pointer rounded-full"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <span className="text-sm text-muted">A fatura conta em</span>
+          <div className="flex gap-2">
+            {kindBtn('fixo', 'Gastos fixos')}
+            {kindBtn('lazer', 'Lazer')}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2">
+          {card ? (
+            <button
+              type="button"
+              onClick={() => (confirmDelete ? onDelete() : setConfirmDelete(true))}
+              className="rounded-lg px-3 py-2 text-[#E5484D] hover:bg-line"
+            >
+              {confirmDelete ? 'Confirmar exclusão' : 'Excluir'}
+            </button>
+          ) : <span />}
+          <div className="flex gap-2">
+            <button type="button" onClick={onClose} className="rounded-lg px-3 py-2 text-muted hover:bg-line">Cancelar</button>
+            <button className="rounded-lg bg-accent px-4 py-2 font-semibold text-bg">Salvar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  )
+}

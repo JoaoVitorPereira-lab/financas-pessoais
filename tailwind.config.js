@@ -4,6 +4,7 @@ export default {
   theme: {
     extend: {
       colors: {
+        page: 'var(--page)', bg: 'var(--bg)', surface: 'var(--surface)', ink: 'var(--ink)',
         bg: 'var(--bg)', surface: 'var(--surface)', ink: 'var(--ink)',
         muted: 'var(--muted)', line: 'var(--line)', accent: 'var(--accent)',
       },

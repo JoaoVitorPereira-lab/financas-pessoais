@@ -2,11 +2,11 @@ import NumberField from './NumberField'
 import Stat from './Stat'
 import { brl, totals } from '../utils'
 
-export default function Summary({ monthName, data, update }) {
-  const { income, fixedTotal, leisureTotal, leftover } = totals(data)
+export default function Summary({ monthName, data, update, cards }) {
+  const { income, fixedTotal, leisureTotal, leftover } = totals(data, cards)
 
   return (
-    <section className="rounded-2xl bg-surface p-6">
+    <section id="resumo" className="scroll-mt-32 rounded-2xl bg-surface p-6">
       <div>
         <p className="text-muted">Sobra em {monthName.toLowerCase()}</p>
         <p className={`text-5xl font-extrabold tracking-tight ${leftover < 0 ? 'text-[#E5484D]' : 'text-accent'}`}>

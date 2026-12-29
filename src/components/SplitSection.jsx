@@ -3,9 +3,9 @@ import NumberField from './NumberField'
 import { SPLIT_LABELS } from '../constants'
 import { brl, totals } from '../utils'
 
-export default function SplitSection({ data, update }) {
+export default function SplitSection({ data, update, cards }) {
   const { split, invested, saved, travel } = data
-  const { income, fixedTotal, leisureTotal, splitTotal } = totals(data)
+  const { income, fixedTotal, leisureTotal, splitTotal } = totals(data, cards)
 
   const rows = [
     { key: 'fixos', used: fixedTotal },
@@ -17,7 +17,7 @@ export default function SplitSection({ data, update }) {
   const planned = (key) => (income * split[key]) / 100
 
   return (
-    <section className="space-y-3">
+    <section id="divisao" className="scroll-mt-32 space-y-3">
       <div className="flex items-baseline justify-between">
         <h2 className="text-lg font-bold">Divisão do salário</h2>
         <span className={splitTotal === 100 ? 'text-sm text-muted' : 'text-sm font-semibold text-[#E5484D]'}>

@@ -1,40 +1,65 @@
 import { useState } from 'react'
 import CardModal from './CardModal'
-import { CARDS } from '../constants'
-import { brl, sum } from '../utils'
+import CardForm from './CardForm'
+import { brl, sum, textOn } from '../utils'
 
-export default function CardsSection({ monthLabel, entries, update }) {
+export default function CardsSection({ monthLabel, entries, update, cards, addCard, editCard, removeCard }) {
   const [openId, setOpenId] = useState(null)
-  const card = CARDS.find((c) => c.id === openId)
+  const [form, setForm] = useState(null) // null | 'new' | id do cartão em edição
 
+  const card = cards.find((c) => c.id === openId)
+  const editing = cards.find((c) => c.id === form)
+  const itemsOf = (id) => entries[id] ?? []
   const setItems = (id, items) => update({ entries: { ...entries, [id]: items } })
 
+  const saveForm = (values) => {
+    if (form === 'new') addCard(values)
+    else editCard(form, values)
+    setForm(null)
+  }
+
   return (
-    <section className="space-y-3">
+    <section id="cartoes" className="scroll-mt-32 space-y-3">
       <h2 className="text-lg font-bold">Cartões</h2>
       <div className="grid gap-3 sm:grid-cols-3">
-        {CARDS.map((c) => (
+        {cards.map((c) => (
           <button
             key={c.id} onClick={() => setOpenId(c.id)}
-            className="rounded-2xl p-5 text-left text-white transition active:scale-95"
-            style={{ background: c.color }}
+            className="rounded-2xl p-5 text-left transition active:scale-95"
+            style={{ background: c.color, color: textOn(c.color) }}
           >
             <p className="font-bold">{c.name}</p>
-            <p className="mt-6 text-2xl font-extrabold">{brl(sum(entries[c.id]))}</p>
-            <p className="text-sm opacity-90">{entries[c.id].length} lançamentos · toque para adicionar</p>
+            <p className="mt-6 text-2xl font-extrabold">{brl(sum(itemsOf(c.id)))}</p>
+            <p className="text-sm opacity-90">{itemsOf(c.id).length} lançamentos · toque para adicionar</p>
           </button>
         ))}
+        <button
+          onClick={() => setForm('new')}
+          className="grid min-h-36 place-items-center rounded-2xl border-2 border-dashed border-line text-muted hover:border-accent hover:text-accent"
+        >
+          + Adicionar cartão
+        </button>
       </div>
 
       {card && (
         <CardModal
           card={card}
-          items={entries[card.id]}
+          items={itemsOf(card.id)}
           monthLabel={monthLabel}
-          onAdd={(item) => setItems(card.id, [...entries[card.id], item])}
-          onEdit={(updated) => setItems(card.id, entries[card.id].map((x) => (x.id === updated.id ? updated : x)))}
-          onRemove={(id) => setItems(card.id, entries[card.id].filter((x) => x.id !== id))}
+          onAdd={(item) => setItems(card.id, [...itemsOf(card.id), item])}
+          onEdit={(updated) => setItems(card.id, itemsOf(card.id).map((x) => (x.id === updated.id ? updated : x)))}
+          onRemove={(id) => setItems(card.id, itemsOf(card.id).filter((x) => x.id !== id))}
+          onEditCard={() => { setOpenId(null); setForm(card.id) }}
           onClose={() => setOpenId(null)}
+        />
+      )}
+
+      {form && (
+        <CardForm
+          key={form} card={editing}
+          onSave={saveForm}
+          onDelete={() => { removeCard(form); setForm(null) }}
+          onClose={() => setForm(null)}
         />
       )}
     </section>
