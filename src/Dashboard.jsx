@@ -11,8 +11,27 @@ import useCards from './hooks/useCards'
 import { MONTHS } from './constants'
 
 export default function Dashboard({ theme, onToggleTheme, email, onSignOut }) {
-  const { months, cursor, setCursor, data, update, go } = useFinance()
-  const { cards, addCard, editCard, removeCard } = useCards()
+  const {
+    months,
+    loading: loadingFinance,
+    error: financeError,
+    cursor,
+    setCursor,
+    data,
+    update,
+    go,
+  } = useFinance()
+  const {
+    cards,
+    loading: loadingCards,
+    error: cardsError,
+    addCard,
+    editCard,
+    removeCard,
+  } = useCards()
+
+  const loading = loadingFinance || loadingCards
+  const error = financeError || cardsError
 
   const monthName = MONTHS[cursor.m]
   const monthLabel = `${monthName} de ${cursor.y}`
@@ -28,15 +47,32 @@ export default function Dashboard({ theme, onToggleTheme, email, onSignOut }) {
         <SideNav />
 
         <main className="min-w-0 max-w-4xl flex-1 space-y-8 rounded-3xl border border-line bg-bg p-4 shadow-2xl sm:p-6">
-          <Summary monthName={monthName} data={data} update={update} cards={cards} />
-          <CardsSection
-            monthLabel={monthLabel} entries={data.entries} update={update}
-            cards={cards} addCard={addCard} editCard={editCard} removeCard={removeCard}
-          />
-          <div className="grid items-start gap-8 md:grid-cols-2">
-            <SplitSection data={data} update={update} cards={cards} />
-            <FixedSection fixed={data.fixed} update={update} />
-          </div>
+          {error && (
+            <div
+              role="alert"
+              className="rounded-xl border border-[#E5484D]/40 bg-[#E5484D]/10 px-4 py-3 text-sm text-[#E5484D]"
+            >
+              {error}
+            </div>
+          )}
+
+          {loading ? (
+            <div className="py-16 text-center text-sm text-muted">
+              Carregando seus dados...
+            </div>
+          ) : (
+            <>
+              <Summary monthName={monthName} data={data} update={update} cards={cards} />
+              <CardsSection
+                monthLabel={monthLabel} entries={data.entries} update={update}
+                cards={cards} addCard={addCard} editCard={editCard} removeCard={removeCard}
+              />
+              <div className="grid items-start gap-8 md:grid-cols-2">
+                <SplitSection data={data} update={update} cards={cards} />
+                <FixedSection fixed={data.fixed} update={update} />
+              </div>
+            </>
+          )}
         </main>
 
         <SideSummary data={data} cards={cards} cursor={cursor} />
