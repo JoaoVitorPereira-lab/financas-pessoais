@@ -1,7 +1,19 @@
 import { MONTHS } from '../constants'
 import { monthKey } from '../utils'
 
-export default function Header({ cursor, setCursor, go, months, theme, onToggleTheme, email, onSignOut }) {
+export default function Header({
+  cursor,
+  setCursor,
+  go,
+  months,
+  theme,
+  onToggleTheme,
+  email,
+  onSignOut,
+  hasLocalData,
+  importing,
+  onImportLocal,
+}) {
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-page/90 backdrop-blur">
       <div className="mx-auto max-w-4xl px-4">
@@ -16,6 +28,16 @@ export default function Header({ cursor, setCursor, go, months, theme, onToggleT
             <button onClick={() => go(1)} aria-label="Próximo mês" className="rounded-lg px-3 py-2 hover:bg-line">›</button>
           </div>
           <div className="flex items-center gap-2">
+            {hasLocalData && (
+              <button
+                onClick={onImportLocal}
+                disabled={importing}
+                title="Importar dados deste navegador"
+                className="rounded-full border border-accent bg-accent/10 px-3 py-2 text-sm font-semibold text-accent hover:bg-accent hover:text-bg disabled:opacity-50"
+              >
+                {importing ? 'Importando...' : 'Importar'}
+              </button>
+            )}
             <button onClick={onToggleTheme} className="rounded-full border border-line bg-surface px-3 py-2 text-sm">
               {theme === 'dark' ? '☀ Claro' : '☾ Escuro'}
             </button>

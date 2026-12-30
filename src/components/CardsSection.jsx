@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import CardModal from './CardModal'
 import CardForm from './CardForm'
+import CardLogo from './CardLogo'
 import { brl, sum, textOn } from '../utils'
 
 export default function CardsSection({ monthLabel, entries, update, cards, addCard, editCard, removeCard }) {
@@ -28,7 +29,10 @@ export default function CardsSection({ monthLabel, entries, update, cards, addCa
             className="rounded-2xl p-5 text-left transition active:scale-95"
             style={{ background: c.color, color: textOn(c.color) }}
           >
-            <p className="font-bold">{c.name}</p>
+            <div className="flex items-center gap-3">
+              <CardLogo card={c} />
+              <p className="font-bold">{c.name}</p>
+            </div>
             <p className="mt-6 text-2xl font-extrabold">{brl(sum(itemsOf(c.id)))}</p>
             <p className="text-sm opacity-90">{itemsOf(c.id).length} lançamentos · toque para adicionar</p>
           </button>

@@ -33,3 +33,27 @@ export const totals = (d, cards) => {
   const leftover = income - fixedTotal - leisureTotal - d.invested - d.saved - d.travel
   return { income, fixedTotal, leisureTotal, splitTotal, leftover }
 }
+
+// Reduz a imagem para caber em 128px e devolve como texto (data URL)
+export const fileToLogo = (file, size = 128) =>
+  new Promise((resolve, reject) => {
+    const img = new Image()
+    const url = URL.createObjectURL(file)
+    img.onload = () => {
+      const iw = img.width || size
+      const ih = img.height || size
+      const cap = file.type === 'image/svg+xml' ? Infinity : 1
+      const scale = Math.min(size / iw, size / ih, cap)
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(iw * scale))
+      canvas.height = Math.max(1, Math.round(ih * scale))
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
+      URL.revokeObjectURL(url)
+      resolve(canvas.toDataURL('image/png'))
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(url)
+      reject(new Error('Imagem inválida'))
+    }
+    img.src = url
+  })

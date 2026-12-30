@@ -19,10 +19,14 @@ export const saveTheme = (t) => localStorage.setItem(THEME, t)
 export async function loadCards() {
   const { data, error } = await supabase
     .from('cards')
-    .select('id, name, color, kind')
+    .select('id, name, color, kind, logo, logo_fit')
     .order('created_at', { ascending: true })
   if (error) throw error
-  return data || []
+  return (data || []).map(({ logo_fit, ...rest }) => ({
+    ...rest,
+    logo: rest.logo || '',
+    logoFit: logo_fit || 'fill',
+  }))
 }
 
 export async function insertCard(card) {
@@ -33,12 +37,21 @@ export async function insertCard(card) {
     name: card.name,
     color: card.color,
     kind: card.kind,
+    logo: card.logo || null,
+    logo_fit: card.logoFit || 'fill',
   })
   if (error) throw error
 }
 
 export async function updateCard(id, patch) {
-  const { error } = await supabase.from('cards').update(patch).eq('id', id)
+  const row = {}
+  if ('name' in patch) row.name = patch.name
+  if ('color' in patch) row.color = patch.color
+  if ('kind' in patch) row.kind = patch.kind
+  if ('logo' in patch) row.logo = patch.logo || null
+  if ('logoFit' in patch) row.logo_fit = patch.logoFit || 'fill'
+
+  const { error } = await supabase.from('cards').update(row).eq('id', id)
   if (error) throw error
 }
 
@@ -188,3 +201,156 @@ export async function saveMonthPatch(ym, fullMonth, patch = {}) {
     }
   }
 }
+
+// --- Importação do localStorage (Fase 4) ---
+const LOCAL_MONTHS_KEY = 'financas:v2'
+const LOCAL_CARDS_KEY = 'financas:cards'
+
+function summarizeData(cards, months) {
+  const monthEntries = Object.values(months || {})
+  let fixedCount = 0
+  let fixedTotal = 0
+  let entriesCount = 0
+  let entriesTotal = 0
+
+  for (const m of monthEntries) {
+    for (const item of m.fixed || []) {
+      fixedCount += 1
+      fixedTotal += Number(item.value) || 0
+    }
+    for (const list of Object.values(m.entries || {})) {
+      for (const item of list || []) {
+        entriesCount += 1
+        entriesTotal += Number(item.value) || 0
+      }
+    }
+  }
+
+  return {
+    cards: (cards || []).length,
+    months: monthEntries.length,
+    fixedCount,
+    fixedTotal,
+    entriesCount,
+    entriesTotal,
+  }
+}
+
+export function readLocalBackup() {
+  let months = {}
+  let cards = []
+
+  try {
+    months = JSON.parse(localStorage.getItem(LOCAL_MONTHS_KEY)) || {}
+  } catch {
+    months = {}
+  }
+
+  try {
+    cards = JSON.parse(localStorage.getItem(LOCAL_CARDS_KEY)) || []
+  } catch {
+    cards = []
+  }
+
+  const hasData = Object.keys(months).length > 0 || cards.length > 0
+  return {
+    hasData,
+    cards,
+    months,
+    summary: summarizeData(cards, months),
+  }
+}
+
+export async function importLocalData() {
+  const user_id = await getUserId()
+  const { cards, months, summary: localSummary } = readLocalBackup()
+
+  // 1. Cartões (upsert evita duplicar se clicar mais de uma vez)
+  if (cards.length > 0) {
+    const cardRows = cards.map((c) => ({
+      id: c.id,
+      user_id,
+      name: c.name,
+      color: c.color,
+      kind: c.kind,
+      logo: c.logo || null,
+      logo_fit: c.logoFit || 'fill',
+    }))
+    const { error } = await supabase
+      .from('cards')
+      .upsert(cardRows, { onConflict: 'id' })
+    if (error) throw error
+  }
+
+  const cardIds = new Set(cards.map((c) => c.id))
+  const monthRows = []
+  const fixedRows = []
+  const entryRows = []
+
+  for (const [ym, m] of Object.entries(months)) {
+    monthRows.push({
+      user_id,
+      ym,
+      salary: Number(m.salary) || 0,
+      vr: Number(m.vr) || 0,
+      split: m.split || { fixos: 40, lazer: 20, investimento: 30, reserva: 10, viagem: 0 },
+      invested: Number(m.invested) || 0,
+      saved: Number(m.saved) || 0,
+      travel: Number(m.travel) || 0,
+    })
+
+    for (const item of m.fixed || []) {
+      fixedRows.push({
+        id: item.id,
+        user_id,
+        ym,
+        name: item.name,
+        value: Number(item.value) || 0,
+      })
+    }
+
+    for (const [cardId, list] of Object.entries(m.entries || {})) {
+      if (!cardIds.has(cardId)) continue
+      for (const item of list || []) {
+        entryRows.push({
+          id: item.id,
+          user_id,
+          ym,
+          card_id: cardId,
+          name: item.name,
+          value: Number(item.value) || 0,
+        })
+      }
+    }
+  }
+
+  // 2. Meses
+  if (monthRows.length > 0) {
+    const { error } = await supabase
+      .from('months')
+      .upsert(monthRows, { onConflict: 'user_id,ym' })
+    if (error) throw error
+  }
+
+  // 3. Fixos
+  if (fixedRows.length > 0) {
+    const { error } = await supabase
+      .from('fixed_items')
+      .upsert(fixedRows, { onConflict: 'id' })
+    if (error) throw error
+  }
+
+  // 4. Lançamentos dos cartões
+  if (entryRows.length > 0) {
+    const { error } = await supabase
+      .from('entries')
+      .upsert(entryRows, { onConflict: 'id' })
+    if (error) throw error
+  }
+
+  // 5. Relê do Supabase para conferir se os totais batem
+  const [remoteCards, remoteMonths] = await Promise.all([loadCards(), loadMonths()])
+  const remoteSummary = summarizeData(remoteCards, remoteMonths)
+
+  return { local: localSummary, remote: remoteSummary }
+}   

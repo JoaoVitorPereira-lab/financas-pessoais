@@ -1,16 +1,37 @@
 import { useState } from 'react'
+import CardLogo from './CardLogo'
 import { COLOR_OPTIONS } from '../constants'
+import { fileToLogo } from '../utils'
 
 export default function CardForm({ card, onSave, onDelete, onClose }) {
   const [name, setName] = useState(card?.name ?? '')
+  const [logoFit, setLogoFit] = useState(card?.logoFit ?? 'fill')
   const [color, setColor] = useState(card?.color ?? COLOR_OPTIONS[0])
   const [kind, setKind] = useState(card?.kind ?? 'fixo')
+  const [logo, setLogo] = useState(card?.logo ?? '')
+  const [logoError, setLogoError] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
+
+  const pickLogo = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setLogoError('Escolha um arquivo de imagem (PNG, JPG, SVG ou WEBP).')
+      return
+    }
+    try {
+      setLogo(await fileToLogo(file))
+      setLogoError('')
+    } catch {
+      setLogoError('Não consegui ler essa imagem. Tente outro arquivo.')
+    }
+  }
 
   const submit = (e) => {
     e.preventDefault()
     if (!name.trim()) return
-    onSave({ name: name.trim(), color, kind })
+    onSave({ name: name.trim(), color, kind, logo, logoFit })
   }
 
   const kindBtn = (value, label) => (
@@ -26,7 +47,7 @@ export default function CardForm({ card, onSave, onDelete, onClose }) {
     <div className="fixed inset-0 z-20 flex items-end bg-black/50 sm:items-center sm:justify-center" onClick={onClose}>
       <form
         onSubmit={submit} onClick={(e) => e.stopPropagation()}
-        className="w-full space-y-5 rounded-t-2xl bg-surface p-5 sm:max-w-md sm:rounded-2xl"
+        className="max-h-[90vh] w-full space-y-5 overflow-y-auto rounded-t-2xl bg-surface p-5 sm:max-w-md sm:rounded-2xl"
       >
         <h3 className="text-xl font-bold">{card ? 'Editar cartão' : 'Novo cartão'}</h3>
 
@@ -37,6 +58,37 @@ export default function CardForm({ card, onSave, onDelete, onClose }) {
             className="w-full rounded-lg border border-line px-3 py-2 focus:border-accent"
           />
         </label>
+
+        <div className="space-y-2">
+          <span className="text-sm text-muted">Logo do banco</span>
+          <div className="flex items-center gap-3">
+            <CardLogo card={{ name, color, logo, logoFit }} size={48} />
+            <label className="cursor-pointer rounded-lg border border-line px-3 py-2 text-sm hover:border-accent">
+              {logo ? 'Trocar imagem' : 'Escolher imagem'}
+              <input type="file" accept="image/*" onChange={pickLogo} className="hidden" />
+            </label>
+            {logo && (
+              <button type="button" onClick={() => setLogo('')} className="text-sm text-muted hover:text-[#E5484D]">
+                Remover
+              </button>
+            )}
+          </div>
+          {logoError && <p className="text-sm text-[#E5484D]">{logoError}</p>}
+          {logo && (
+            <div className="flex gap-2">
+              {[['fill', 'Preencher'], ['fit', 'Ajustar']].map(([value, label]) => (
+                <button
+                  type="button" key={value} onClick={() => setLogoFit(value)}
+                  className={`flex-1 rounded-lg border px-3 py-1.5 text-sm ${
+                    logoFit === value ? 'border-accent bg-accent font-semibold text-bg' : 'border-line text-muted'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         <div className="space-y-2">
           <span className="text-sm text-muted">Cor</span>

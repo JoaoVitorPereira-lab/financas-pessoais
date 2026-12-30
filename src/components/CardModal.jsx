@@ -1,5 +1,6 @@
 import AddForm from './AddForm'
 import ItemRow from './ItemRow'
+import CardLogo from './CardLogo'
 import { brl, sum } from '../utils'
 
 export default function CardModal({ card, items, monthLabel, onAdd, onEdit, onRemove, onEditCard, onClose }) {
@@ -11,7 +12,7 @@ export default function CardModal({ card, items, monthLabel, onAdd, onEdit, onRe
       >
         <div className="mb-4 flex items-start justify-between gap-2">
           <div className="flex items-center gap-3">
-            <span className="h-8 w-8 shrink-0 rounded-full" style={{ background: card.color }} />
+            <CardLogo card={card} size={40} />
             <div>
               <h3 className="text-xl font-bold">{card.name}</h3>
               <p className="text-sm text-muted">{monthLabel}</p>

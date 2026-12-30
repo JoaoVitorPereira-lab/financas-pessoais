@@ -10,6 +10,7 @@ export const SUGGESTIONS = [
   { name: 'Meli+', value: 10 },
   { name: 'Youtube', value: 17 },
   { name: 'Jiu Jitsu', value: 130 },
+  { name: 'Contas de casa', value: 160 },
   { name: 'Dieta', value: 500 },
   { name: 'Almoço', value: 400 },
   { name: 'Carne', value: 300 },
@@ -32,4 +33,14 @@ export const DEFAULT = {
   invested: 0,
   saved: 0,
   travel: 0,
+}
+
+// Cores de cada categoria na divisão da renda
+export const CATEGORY_COLORS = {
+  fixos: '#3B82F6',
+  lazer: '#F59E0B',
+  investimento: '#8B5CF6',
+  reserva: '#14B8A6',
+  viagem: '#EC4899',
+  sobra: 'var(--accent)',
 }

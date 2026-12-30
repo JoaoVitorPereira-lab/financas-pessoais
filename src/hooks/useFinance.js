@@ -1,6 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { loadMonths, saveMonthPatch } from '../storage'
-import { inherit, monthKey } from '../utils'
+import { monthKey } from '../utils'
+
+const emptyMonth = () => ({
+  salary: 0,
+  vr: 0,
+  split: { fixos: 40, lazer: 20, investimento: 30, reserva: 10, viagem: 0 },
+  entries: {},
+  fixed: [],
+  invested: 0,
+  saved: 0,
+  travel: 0,
+})
 
 export default function useFinance() {
   const today = new Date()
@@ -35,11 +46,11 @@ export default function useFinance() {
   }, [])
 
   const k = monthKey(cursor.y, cursor.m)
-  const data = useMemo(() => months[k] ?? inherit(months, k), [months, k])
+  const data = useMemo(() => months[k] ?? emptyMonth(), [months, k])
 
   // Atualiza só alguns campos do mês atual e salva no Supabase
   const update = (patch) => {
-    const current = monthsRef.current[k] ?? inherit(monthsRef.current, k)
+    const current = monthsRef.current[k] ?? emptyMonth()
     const nextMonth = { ...current, ...patch }
 
     setMonths((ms) => ({ ...ms, [k]: nextMonth }))
