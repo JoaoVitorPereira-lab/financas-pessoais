@@ -51,17 +51,17 @@ export default function ItemRow({ item, onSave, onRemove, fallbackName = 'Gasto'
   }
 
   return (
-    <li className="flex items-center justify-between py-2">
-      <span>{item.name || fallbackName}</span>
-      <span className="flex items-center gap-1">
-        <span className="mr-2">{brl(item.value)}</span>
+    <li className="flex items-center justify-between gap-2 py-2">
+      <span className="min-w-0 truncate">{item.name || fallbackName}</span>
+      <span className="flex shrink-0 items-center gap-1">
+        <span className="mr-1 whitespace-nowrap text-sm sm:mr-2 sm:text-base">{brl(item.value)}</span>
         <button
           onClick={start} aria-label={`Editar ${item.name || fallbackName}`}
-          className="rounded px-1.5 text-muted hover:text-accent"
+          className="rounded px-1.5 py-1 text-muted hover:text-accent"
         >✎</button>
         <button
           onClick={onRemove} aria-label={`Remover ${item.name || fallbackName}`}
-          className="rounded px-1.5 text-muted hover:text-[#E5484D]"
+          className="rounded px-1.5 py-1 text-muted hover:text-[#E5484D]"
         >✕</button>
       </span>
     </li>

@@ -4,12 +4,13 @@ import { brl, totals } from '../utils'
 
 export default function Summary({ monthName, data, update, cards }) {
   const { income, fixedTotal, leisureTotal, leftover } = totals(data, cards)
+  const leisureCardsCount = cards.filter((c) => c.kind === 'lazer').length
 
   return (
-    <section id="resumo" className="scroll-mt-32 rounded-2xl bg-surface p-6">
+    <section id="resumo" className="scroll-mt-32 rounded-2xl bg-surface p-4 sm:p-6">
       <div>
         <p className="text-muted">Sobra em {monthName.toLowerCase()}</p>
-        <p className={`text-5xl font-extrabold tracking-tight ${leftover < 0 ? 'text-[#E5484D]' : 'text-accent'}`}>
+        <p className={`text-4xl font-extrabold tracking-tight sm:text-5xl ${leftover < 0 ? 'text-[#E5484D]' : 'text-accent'}`}>
           {brl(leftover)}
         </p>
       </div>
@@ -37,7 +38,11 @@ export default function Summary({ monthName, data, update, cards }) {
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
         <Stat label="Fixos" value={fixedTotal} hint="assinaturas + cartões" />
-        <Stat label="Lazer" value={leisureTotal} hint="nos 3 cartões" />
+        <Stat
+          label="Lazer"
+          value={leisureTotal}
+          hint={leisureCardsCount === 1 ? 'no cartão de lazer' : `nos ${leisureCardsCount} cartões`}
+        />
         <Stat label="Investido" value={data.invested} />
         <Stat label="Reserva" value={data.saved} />
         <Stat label="Viagem" value={data.travel} />
