@@ -1,17 +1,13 @@
 import { FaGithub, FaWhatsapp, FaEnvelope, FaLinkedin } from 'react-icons/fa'
+import { NAV_LINKS } from '../constants'
+import { smoothScrollTo } from '../scrollTo'
 
-// Edite aqui: nome, links do menu e redes sociais
+// Edite aqui: nome e redes sociais (os links do menu vêm de constants.js)
 const NAME = 'João Vitor'
-const LINKS = [
-  { label: 'Resumo', href: '#resumo' },
-  { label: 'Cartões', href: '#cartoes' },
-  { label: 'Divisão', href: '#divisao' },
-  { label: 'Fixos', href: '#fixos' },
-]
 const SOCIALS = [
   { label: 'GitHub', icon: FaGithub, href: 'https://github.com/JoaoVitorPereira-lab' },
   { label: 'WhatsApp', icon: FaWhatsapp, href: 'https://wa.me/5511978538764' },
-  { label: 'E-mail', icon: FaEnvelope, href: 'mailto:joaovitor.ps1711@gmail.com' }, // ex.: 'mailto:voce@email.com'
+  { label: 'E-mail', icon: FaEnvelope, href: 'mailto:joaovitor.ps1711@gmail.com' },
   { label: 'LinkedIn', icon: FaLinkedin, href: 'https://www.linkedin.com/in/joaovitorsouza8' },
 ]
 
@@ -27,8 +23,15 @@ export default function Footer() {
         <p className="text-lg font-bold text-[#3DD598]">{NAME}</p>
 
         <nav className="mt-5 flex flex-wrap justify-center gap-x-8 gap-y-2 font-bold">
-          {LINKS.map((l) => (
-            <a key={l.label} href={l.href} {...external(l.href)} className="hover:text-[#3DD598]">{l.label}</a>
+          {NAV_LINKS.map(({ id, label }) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              onClick={(e) => smoothScrollTo(e, id, 1000)}
+              className="hover:text-[#3DD598]"
+            >
+              {label}
+            </a>
           ))}
         </nav>
 

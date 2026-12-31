@@ -44,3 +44,12 @@ export const CATEGORY_COLORS = {
   viagem: '#EC4899',
   sobra: 'var(--accent)',
 }
+
+// Links usados tanto no menu lateral (SideNav) quanto no rodapé (Footer)
+export const NAV_LINKS = [
+  { id: 'resumo', label: 'Resumo' },
+  { id: 'cartoes', label: 'Cartões' },
+  { id: 'divisao', label: 'Orçamento' },
+  { id: 'graficos', label: 'Gráficos' },
+  { id: 'metas', label: 'Metas' },
+]

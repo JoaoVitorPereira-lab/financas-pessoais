@@ -10,9 +10,6 @@ export default function Header({
   onToggleTheme,
   email,
   onSignOut,
-  hasLocalData,
-  importing,
-  onImportLocal,
 }) {
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-page/90 backdrop-blur">
@@ -30,16 +27,6 @@ export default function Header({
           </div>
 
           <div className="order-2 flex items-center gap-1.5 sm:order-3 sm:gap-2">
-            {hasLocalData && (
-              <button
-                onClick={onImportLocal}
-                disabled={importing}
-                title="Importar dados deste navegador"
-                className="rounded-full border border-accent bg-accent/10 px-2.5 py-1.5 text-xs font-semibold text-accent hover:bg-accent hover:text-bg disabled:opacity-50 sm:px-3 sm:py-2 sm:text-sm"
-              >
-                {importing ? 'Importando...' : 'Importar'}
-              </button>
-            )}
             <button
               onClick={onToggleTheme}
               className="rounded-full border border-line bg-surface px-2.5 py-1.5 text-xs sm:px-3 sm:py-2 sm:text-sm"
