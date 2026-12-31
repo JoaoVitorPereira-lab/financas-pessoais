@@ -13,25 +13,30 @@ export default function AddForm({
 }) {
   const [name, setName] = useState('')
   const [value, setValue] = useState(0)
+  const [kind, setKind] = useState('expense') // 'expense' | 'credit'
   const [category, setCategory] = useState(defaultCategory)
   const [customCategory, setCustomCategory] = useState('')
   const [installments, setInstallments] = useState(1)
+
+  const isCredit = kind === 'credit'
 
   const submit = (e) => {
     e.preventDefault()
     if (!value || (requireName && !name.trim())) return
     const finalCategory =
       category === 'outros' ? customCategory.trim() || 'outros' : category
+    const signedValue = isCredit ? -Math.abs(value) : Math.abs(value)
 
     onAdd({
       id: uid(),
       name: name.trim(),
-      value,
+      value: signedValue,
       category: finalCategory,
-      ...(allowInstallments && installments > 1 ? { installments } : {}),
+      ...(!isCredit && allowInstallments && installments > 1 ? { installments } : {}),
     })
     setName('')
     setValue(0)
+    setKind('expense')
     setCategory(defaultCategory)
     setCustomCategory('')
     setInstallments(1)
@@ -40,9 +45,36 @@ export default function AddForm({
   return (
     <form onSubmit={submit} className="space-y-3">
       {children?.(setName)}
+
+      <div className="inline-flex rounded-lg border border-line bg-bg p-0.5 text-xs font-semibold">
+        <button
+          type="button"
+          onClick={() => setKind('expense')}
+          className={`rounded-md px-3 py-1.5 transition ${
+            !isCredit ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'
+          }`}
+        >
+          Gasto
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setKind('credit')
+            setInstallments(1)
+          }}
+          className={`rounded-md px-3 py-1.5 transition ${
+            isCredit ? 'bg-accent/15 text-accent shadow-sm' : 'text-muted hover:text-ink'
+          }`}
+        >
+          + Abatimento / Crédito
+        </button>
+      </div>
+
       <div className="flex flex-col gap-2 sm:flex-row">
         <input
-          value={name} onChange={(e) => setName(e.target.value)} placeholder={placeholder}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder={isCredit ? 'Ex.: Estorno, cashback, devolução...' : placeholder}
           className="min-w-0 w-full rounded-lg border border-line bg-bg px-3 py-2 focus:border-accent focus:outline-none sm:flex-1"
         />
         <div className="flex gap-2">
@@ -51,7 +83,7 @@ export default function AddForm({
             className="min-w-0 flex-1 rounded-lg border border-line px-3 py-2 sm:w-28 sm:flex-none"
           />
           <button className="shrink-0 rounded-lg bg-accent px-4 py-2 font-semibold text-bg">
-            Adicionar
+            {isCredit ? 'Abater' : 'Adicionar'}
           </button>
         </div>
       </div>
@@ -83,7 +115,7 @@ export default function AddForm({
             />
           )}
 
-          {allowInstallments && (
+          {allowInstallments && !isCredit && (
             <label className="flex items-center gap-2">
               <span>Parcelas:</span>
               <select
@@ -101,9 +133,15 @@ export default function AddForm({
           )}
         </div>
 
-        {allowInstallments && installments > 1 && value > 0 && (
+        {allowInstallments && !isCredit && installments > 1 && value > 0 && (
           <span>
             {installments}x de <strong className="text-ink">{brl(value / installments)}</strong> (lança nos próximos meses)
+          </span>
+        )}
+
+        {isCredit && (
+          <span className="text-accent">
+            Este valor será descontado do total.
           </span>
         )}
       </div>

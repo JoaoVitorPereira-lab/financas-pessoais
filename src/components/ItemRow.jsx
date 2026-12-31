@@ -6,15 +6,19 @@ import { brl } from '../utils'
 export default function ItemRow({ item, onSave, onRemove, onTogglePaid, fallbackName = 'Gasto', requireName = false }) {
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(item.name)
-  const [value, setValue] = useState(item.value)
+  const [value, setValue] = useState(Math.abs(Number(item.value) || 0))
+  const [kind, setKind] = useState(Number(item.value) < 0 ? 'credit' : 'expense')
   const [category, setCategory] = useState('outros')
   const [customCategory, setCustomCategory] = useState('')
+
+  const isNegative = Number(item.value) < 0
 
   const start = () => {
     const current = item.category || 'outros'
     const preset = isPresetCategory(current)
     setName(item.name)
-    setValue(item.value)
+    setValue(Math.abs(Number(item.value) || 0))
+    setKind(Number(item.value) < 0 ? 'credit' : 'expense')
     setCategory(preset ? current : 'outros')
     setCustomCategory(preset ? '' : current)
     setEditing(true)
@@ -25,7 +29,8 @@ export default function ItemRow({ item, onSave, onRemove, onTogglePaid, fallback
     if (!value || (requireName && !name.trim())) return
     const finalCategory =
       category === 'outros' ? customCategory.trim() || 'outros' : category
-    onSave({ ...item, name: name.trim(), value, category: finalCategory })
+    const signedValue = kind === 'credit' ? -Math.abs(value) : Math.abs(value)
+    onSave({ ...item, name: name.trim(), value: signedValue, category: finalCategory })
     setEditing(false)
   }
 
@@ -37,6 +42,27 @@ export default function ItemRow({ item, onSave, onRemove, onTogglePaid, fallback
           onKeyDown={(e) => e.key === 'Escape' && setEditing(false)}
           className="space-y-2"
         >
+          <div className="inline-flex rounded-lg border border-line bg-bg p-0.5 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setKind('expense')}
+              className={`rounded-md px-2.5 py-1 transition ${
+                kind === 'expense' ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'
+              }`}
+            >
+              Gasto
+            </button>
+            <button
+              type="button"
+              onClick={() => setKind('credit')}
+              className={`rounded-md px-2.5 py-1 transition ${
+                kind === 'credit' ? 'bg-accent/15 text-accent shadow-sm' : 'text-muted hover:text-ink'
+              }`}
+            >
+              + Abatimento
+            </button>
+          </div>
+
           <div className="flex flex-col gap-2 sm:flex-row">
             <input
               autoFocus value={name} onChange={(e) => setName(e.target.value)}
@@ -104,15 +130,26 @@ export default function ItemRow({ item, onSave, onRemove, onTogglePaid, fallback
           <span className={`block truncate ${item.paid ? 'text-muted line-through' : ''}`}>
             {item.name || fallbackName}
           </span>
-          {item.category && item.category !== 'outros' && (
-            <span className="inline-block rounded-full bg-bg px-2 py-0.5 text-[11px] text-muted">
-              {categoryLabel(item.category)}
-            </span>
-          )}
+          <div className="flex flex-wrap items-center gap-1">
+            {isNegative && (
+              <span className="inline-block rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold text-accent">
+                Abatimento
+              </span>
+            )}
+            {item.category && item.category !== 'outros' && (
+              <span className="inline-block rounded-full bg-bg px-2 py-0.5 text-[11px] text-muted">
+                {categoryLabel(item.category)}
+              </span>
+            )}
+          </div>
         </div>
       </div>
       <span className="flex shrink-0 items-center gap-1">
-        <span className={`mr-1 whitespace-nowrap text-sm sm:mr-2 sm:text-base ${item.paid ? 'text-muted' : ''}`}>
+        <span
+          className={`mr-1 whitespace-nowrap text-sm sm:mr-2 sm:text-base ${
+            item.paid ? 'text-muted' : isNegative ? 'font-semibold text-accent' : ''
+          }`}
+        >
           {brl(item.value)}
         </span>
         <button
