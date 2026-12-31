@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { supabase } from '../supabase'
 import AuthLayout from './AuthLayout'
 
 const field =
@@ -65,9 +66,18 @@ export default function AuthScreen({ auth, theme, onToggleTheme }) {
           setInfo('Conta criada! Enviamos um link de confirmação para o seu e-mail. Clique nele e volte aqui para entrar.')
         }
       } else {
-        const { error } = await auth.sendReset(mail)
-        if (error) setError(translate(error))
-        else setInfo('Se esse e-mail tiver conta, você vai receber um link para criar uma nova senha.')
+        const { data: exists, error: checkError } = await supabase.rpc('email_exists', {
+          p_email: mail,
+        })
+        if (checkError) {
+          setError(translate(checkError))
+        } else if (!exists) {
+          setError('Não encontramos nenhuma conta com este e-mail.')
+        } else {
+          const { error } = await auth.sendReset(mail)
+          if (error) setError(translate(error))
+          else setInfo('Enviamos um link para o seu e-mail para criar uma nova senha.')
+        }
       }
     } finally {
       setBusy(false)
