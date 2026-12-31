@@ -2,7 +2,7 @@ import { useState } from 'react'
 import NumberField from './NumberField'
 import { brl } from '../utils'
 
-export default function ItemRow({ item, onSave, onRemove, fallbackName = 'Gasto', requireName = false }) {
+export default function ItemRow({ item, onSave, onRemove, onTogglePaid, fallbackName = 'Gasto', requireName = false }) {
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(item.name)
   const [value, setValue] = useState(item.value)
@@ -52,9 +52,24 @@ export default function ItemRow({ item, onSave, onRemove, fallbackName = 'Gasto'
 
   return (
     <li className="flex items-center justify-between gap-2 py-2">
-      <span className="min-w-0 truncate">{item.name || fallbackName}</span>
+      <div className="flex min-w-0 items-center gap-2.5">
+        {onTogglePaid && (
+          <input
+            type="checkbox"
+            checked={Boolean(item.paid)}
+            onChange={onTogglePaid}
+            aria-label={`Marcar ${item.name || fallbackName} como pago`}
+            className="h-4 w-4 shrink-0 cursor-pointer accent-[#0E7A53]"
+          />
+        )}
+        <span className={`min-w-0 truncate ${item.paid ? 'text-muted line-through' : ''}`}>
+          {item.name || fallbackName}
+        </span>
+      </div>
       <span className="flex shrink-0 items-center gap-1">
-        <span className="mr-1 whitespace-nowrap text-sm sm:mr-2 sm:text-base">{brl(item.value)}</span>
+        <span className={`mr-1 whitespace-nowrap text-sm sm:mr-2 sm:text-base ${item.paid ? 'text-muted' : ''}`}>
+          {brl(item.value)}
+        </span>
         <button
           onClick={start} aria-label={`Editar ${item.name || fallbackName}`}
           className="rounded px-1.5 py-1 text-muted hover:text-accent"

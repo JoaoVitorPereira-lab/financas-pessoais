@@ -68,7 +68,7 @@ export async function loadMonths() {
       .select('ym, salary, vr, split, invested, saved, travel'),
     supabase
       .from('fixed_items')
-      .select('id, ym, name, value')
+      .select('id, ym, name, value, paid')
       .order('created_at', { ascending: true }),
     supabase
       .from('entries')
@@ -109,7 +109,12 @@ export async function loadMonths() {
 
   for (const item of fixedRes.data || []) {
     const m = ensure(item.ym)
-    m.fixed.push({ id: item.id, name: item.name, value: Number(item.value) || 0 })
+    m.fixed.push({
+      id: item.id,
+      name: item.name,
+      value: Number(item.value) || 0,
+      paid: Boolean(item.paid),
+    })
   }
 
   for (const entry of entriesRes.data || []) {
@@ -167,6 +172,7 @@ export async function saveMonthPatch(ym, fullMonth, patch = {}) {
       ym,
       name: item.name,
       value: Number(item.value) || 0,
+      paid: Boolean(item.paid),
     }))
     if (rows.length > 0) {
       const { error: insErr } = await supabase.from('fixed_items').insert(rows)
@@ -306,6 +312,7 @@ export async function importLocalData() {
         ym,
         name: item.name,
         value: Number(item.value) || 0,
+        paid: Boolean(item.paid),
       })
     }
 
@@ -353,4 +360,4 @@ export async function importLocalData() {
   const remoteSummary = summarizeData(remoteCards, remoteMonths)
 
   return { local: localSummary, remote: remoteSummary }
-}   
+}

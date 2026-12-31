@@ -4,6 +4,7 @@ import Summary from './components/Summary'
 import CardsSection from './components/CardsSection'
 import SplitSection from './components/SplitSection'
 import FixedSection from './components/FixedSection'
+import ChartsSection from './components/ChartsSection'
 import SideNav from './components/SideNav'
 import SideSummary from './components/SideSummary'
 import Footer from './components/Footer'
@@ -140,6 +141,13 @@ export default function Dashboard({ theme, onToggleTheme, email, onSignOut }) {
                 <SplitSection data={data} update={update} cards={cards} />
                 <FixedSection fixed={data.fixed} update={update} />
               </div>
+              <ChartsSection
+                data={data}
+                cards={cards}
+                months={months}
+                cursor={cursor}
+                setCursor={setCursor}
+              />
             </>
           )}
         </main>

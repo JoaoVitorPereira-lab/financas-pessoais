@@ -5,6 +5,8 @@ import { brl, sum, uid } from '../utils'
 
 export default function FixedSection({ fixed, update }) {
   const total = sum(fixed)
+  const paidTotal = sum(fixed.filter((f) => f.paid))
+  const pendingTotal = total - paidTotal
 
   // Só mostra sugestões que ainda não estão na lista
   const missing = SUGGESTIONS.filter((s) => !fixed.some((f) => f.name === s.name))
@@ -57,13 +59,24 @@ export default function FixedSection({ fixed, update }) {
           {fixed.map((f) => (
             <ItemRow
               key={f.id} item={f} requireName
+              onTogglePaid={() =>
+                update({ fixed: fixed.map((x) => (x.id === f.id ? { ...x, paid: !x.paid } : x)) })
+              }
               onSave={(updated) => update({ fixed: fixed.map((x) => (x.id === f.id ? updated : x)) })}
               onRemove={() => update({ fixed: fixed.filter((x) => x.id !== f.id) })}
             />
           ))}
         </ul>
 
-        {fixed.length > 0 && <p className="text-right font-semibold">Total: {brl(total)}/mês</p>}
+        {fixed.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span className="text-muted">
+              Pago: <strong className="text-accent">{brl(paidTotal)}</strong> · Falta:{' '}
+              <strong>{brl(pendingTotal)}</strong>
+            </span>
+            <p className="font-semibold">Total: {brl(total)}/mês</p>
+          </div>
+        )}
       </div>
     </section>
   )
