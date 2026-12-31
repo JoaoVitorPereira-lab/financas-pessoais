@@ -15,9 +15,13 @@ export default function Header({
     <header className="sticky top-0 z-10 border-b border-line bg-page/90 backdrop-blur">
       <div className="mx-auto max-w-4xl px-3 sm:px-4">
         <div className="flex flex-wrap items-center justify-between gap-2 py-2.5 sm:flex-nowrap sm:gap-3 sm:py-3">
-          <div className="flex items-center gap-2">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-lg font-extrabold text-bg">R$</span>
-            <span className="hidden font-extrabold tracking-tight sm:block">Minhas finanças</span>
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/icon.png"
+              alt="Logo do NetUp"
+              className="h-11 w-11 shrink-0 rounded-xl object-contain"
+            />
+            <span className="hidden text-lg font-extrabold tracking-tight sm:block">NetUp</span>
           </div>
 
           <div className="order-3 flex w-full items-center justify-between gap-1 sm:order-2 sm:w-auto sm:justify-center">
