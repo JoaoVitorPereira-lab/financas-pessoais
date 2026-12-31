@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { loadMonths, saveMonthPatch } from '../storage'
-import { monthKey } from '../utils'
+import { monthKey, uid } from '../utils'
 
 const emptyMonth = () => ({
   salary: 0,
@@ -62,6 +62,57 @@ export default function useFinance() {
     })
   }
 
+  // Lança compra parcelada nos próximos N meses a partir do mês aberto
+  const addCardEntries = (cardId, item) => {
+    const count = Math.max(1, Number(item.installments) || 1)
+    const totalCents = Math.round((Number(item.value) || 0) * 100)
+    const baseCents = Math.floor(totalCents / count)
+    const remainder = totalCents - baseCents * count
+    const baseName = item.name?.trim() || 'Compra'
+
+    const startTotal = cursor.y * 12 + cursor.m
+    const nextMonths = { ...monthsRef.current }
+    const patches = []
+
+    for (let i = 0; i < count; i += 1) {
+      const n = startTotal + i
+      const ym = monthKey(Math.floor(n / 12), n % 12)
+      const current = nextMonths[ym] ?? emptyMonth()
+      const existingList = current.entries?.[cardId] ?? []
+      const cents = baseCents + (i === 0 ? remainder : 0)
+
+      const entry = {
+        id: uid(),
+        name: count > 1 ? `${baseName} (${i + 1}/${count})` : baseName,
+        value: cents / 100,
+      }
+
+      const nextMonth = {
+        ...current,
+        entries: {
+          ...current.entries,
+          [cardId]: [...existingList, entry],
+        },
+      }
+
+      nextMonths[ym] = nextMonth
+      patches.push({ ym, nextMonth })
+    }
+
+    monthsRef.current = nextMonths
+    setMonths(nextMonths)
+    setError(null)
+
+    Promise.all(
+      patches.map(({ ym, nextMonth }) =>
+        saveMonthPatch(ym, nextMonth, { entries: nextMonth.entries })
+      )
+    ).catch((err) => {
+      console.error('Erro ao salvar parcelas:', err)
+      setError(err.message || 'Erro ao salvar parcelas.')
+    })
+  }
+
   // Navega N meses (use -1, 1, -12, 12)
   const go = (delta) =>
     setCursor(({ y, m }) => {
@@ -69,5 +120,5 @@ export default function useFinance() {
       return { y: Math.floor(n / 12), m: n % 12 }
     })
 
-  return { months, loading, error, cursor, setCursor, data, update, go }
+  return { months, loading, error, cursor, setCursor, data, update, addCardEntries, go }
 }

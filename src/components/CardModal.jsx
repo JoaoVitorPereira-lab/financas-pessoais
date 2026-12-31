@@ -24,7 +24,7 @@ export default function CardModal({ card, items, monthLabel, onAdd, onEdit, onRe
           </div>
         </div>
 
-        <AddForm onAdd={onAdd} />
+        <AddForm onAdd={onAdd} allowInstallments />
 
         <ul className="mt-4 divide-y divide-line">
           {items.length === 0 && <li className="py-3 text-muted">Nenhum gasto lançado neste cartão.</li>}

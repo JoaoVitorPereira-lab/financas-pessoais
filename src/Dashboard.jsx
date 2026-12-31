@@ -5,11 +5,13 @@ import CardsSection from './components/CardsSection'
 import SplitSection from './components/SplitSection'
 import FixedSection from './components/FixedSection'
 import ChartsSection from './components/ChartsSection'
+import GoalsSection from './components/GoalsSection'
 import SideNav from './components/SideNav'
 import SideSummary from './components/SideSummary'
 import Footer from './components/Footer'
 import useFinance from './hooks/useFinance'
 import useCards from './hooks/useCards'
+import useGoals from './hooks/useGoals'
 import { MONTHS } from './constants'
 import { brl } from './utils'
 import { importLocalData, readLocalBackup } from './storage'
@@ -23,6 +25,7 @@ export default function Dashboard({ theme, onToggleTheme, email, onSignOut }) {
     setCursor,
     data,
     update,
+    addCardEntries,
     go,
   } = useFinance()
   const {
@@ -33,6 +36,14 @@ export default function Dashboard({ theme, onToggleTheme, email, onSignOut }) {
     editCard,
     removeCard,
   } = useCards()
+  const {
+    goals,
+    loading: loadingGoals,
+    error: goalsError,
+    addGoal,
+    editGoal,
+    removeGoal,
+  } = useGoals()
 
   const [hasLocalData] = useState(() => readLocalBackup().hasData)
   const [importing, setImporting] = useState(false)
@@ -53,8 +64,8 @@ export default function Dashboard({ theme, onToggleTheme, email, onSignOut }) {
     }
   }
 
-  const loading = loadingFinance || loadingCards
-  const error = importError || financeError || cardsError
+  const loading = loadingFinance || loadingCards || loadingGoals
+  const error = importError || financeError || cardsError || goalsError
 
   const monthName = MONTHS[cursor.m]
   const monthLabel = `${monthName} de ${cursor.y}`
@@ -135,6 +146,7 @@ export default function Dashboard({ theme, onToggleTheme, email, onSignOut }) {
               <Summary monthName={monthName} data={data} update={update} cards={cards} />
               <CardsSection
                 monthLabel={monthLabel} entries={data.entries} update={update}
+                addCardEntries={addCardEntries}
                 cards={cards} addCard={addCard} editCard={editCard} removeCard={removeCard}
               />
               <div className="grid items-start gap-8 md:grid-cols-2">
@@ -147,6 +159,14 @@ export default function Dashboard({ theme, onToggleTheme, email, onSignOut }) {
                 months={months}
                 cursor={cursor}
                 setCursor={setCursor}
+              />
+              <GoalsSection
+                goals={goals}
+                months={months}
+                year={cursor.y}
+                addGoal={addGoal}
+                editGoal={editGoal}
+                removeGoal={removeGoal}
               />
             </>
           )}

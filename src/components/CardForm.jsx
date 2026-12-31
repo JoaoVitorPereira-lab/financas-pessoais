@@ -37,17 +37,19 @@ export default function CardForm({ card, onSave, onDelete, onClose }) {
   const kindBtn = (value, label) => (
     <button
       type="button" onClick={() => setKind(value)}
-      className={`flex-1 rounded-lg border px-3 py-2 ${kind === value ? 'border-accent bg-accent font-semibold text-bg' : 'border-line text-muted'}`}
+      className={`min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm sm:text-base ${
+        kind === value ? 'border-accent bg-accent font-semibold text-bg' : 'border-line text-muted'
+      }`}
     >
       {label}
     </button>
   )
 
   return (
-    <div className="fixed inset-0 z-20 flex items-end bg-black/50 sm:items-center sm:justify-center" onClick={onClose}>
+    <div className="fixed inset-0 z-20 flex items-end bg-black/50 p-0 sm:items-center sm:justify-center sm:p-4" onClick={onClose}>
       <form
         onSubmit={submit} onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-full space-y-5 overflow-y-auto rounded-t-2xl bg-surface p-5 sm:max-w-md sm:rounded-2xl"
+        className="max-h-[90vh] w-full space-y-5 overflow-y-auto rounded-t-2xl bg-surface p-4 sm:max-w-md sm:rounded-2xl sm:p-5"
       >
         <h3 className="text-xl font-bold">{card ? 'Editar cartão' : 'Novo cartão'}</h3>
 
@@ -55,13 +57,13 @@ export default function CardForm({ card, onSave, onDelete, onClose }) {
           <span className="text-sm text-muted">Nome</span>
           <input
             autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Nubank"
-            className="w-full rounded-lg border border-line px-3 py-2 focus:border-accent"
+            className="w-full rounded-lg border border-line bg-bg px-3 py-2 focus:border-accent focus:outline-none"
           />
         </label>
 
         <div className="space-y-2">
           <span className="text-sm text-muted">Logo do banco</span>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <CardLogo card={{ name, color, logo, logoFit }} size={48} />
             <label className="cursor-pointer rounded-lg border border-line px-3 py-2 text-sm hover:border-accent">
               {logo ? 'Trocar imagem' : 'Escolher imagem'}
@@ -115,19 +117,19 @@ export default function CardForm({ card, onSave, onDelete, onClose }) {
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
           {card ? (
             <button
               type="button"
               onClick={() => (confirmDelete ? onDelete() : setConfirmDelete(true))}
-              className="rounded-lg px-3 py-2 text-[#E5484D] hover:bg-line"
+              className="rounded-lg px-3 py-2 text-sm text-[#E5484D] hover:bg-line sm:text-base"
             >
               {confirmDelete ? 'Confirmar exclusão' : 'Excluir'}
             </button>
           ) : <span />}
-          <div className="flex gap-2">
-            <button type="button" onClick={onClose} className="rounded-lg px-3 py-2 text-muted hover:bg-line">Cancelar</button>
-            <button className="rounded-lg bg-accent px-4 py-2 font-semibold text-bg">Salvar</button>
+          <div className="ml-auto flex gap-2">
+            <button type="button" onClick={onClose} className="rounded-lg px-3 py-2 text-sm text-muted hover:bg-line sm:text-base">Cancelar</button>
+            <button className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg sm:text-base">Salvar</button>
           </div>
         </div>
       </form>

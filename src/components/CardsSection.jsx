@@ -4,7 +4,7 @@ import CardForm from './CardForm'
 import CardLogo from './CardLogo'
 import { brl, sum, textOn } from '../utils'
 
-export default function CardsSection({ monthLabel, entries, update, cards, addCard, editCard, removeCard }) {
+export default function CardsSection({ monthLabel, entries, update, addCardEntries, cards, addCard, editCard, removeCard }) {
   const [openId, setOpenId] = useState(null)
   const [form, setForm] = useState(null) // null | 'new' | id do cartão em edição
 
@@ -12,6 +12,14 @@ export default function CardsSection({ monthLabel, entries, update, cards, addCa
   const editing = cards.find((c) => c.id === form)
   const itemsOf = (id) => entries[id] ?? []
   const setItems = (id, items) => update({ entries: { ...entries, [id]: items } })
+
+  const handleAddEntry = (cardId, item) => {
+    if (item.installments && item.installments > 1) {
+      addCardEntries(cardId, item)
+    } else {
+      setItems(cardId, [...itemsOf(cardId), item])
+    }
+  }
 
   const saveForm = (values) => {
     if (form === 'new') addCard(values)
@@ -50,7 +58,7 @@ export default function CardsSection({ monthLabel, entries, update, cards, addCa
           card={card}
           items={itemsOf(card.id)}
           monthLabel={monthLabel}
-          onAdd={(item) => setItems(card.id, [...itemsOf(card.id), item])}
+          onAdd={(item) => handleAddEntry(card.id, item)}
           onEdit={(updated) => setItems(card.id, itemsOf(card.id).map((x) => (x.id === updated.id ? updated : x)))}
           onRemove={(id) => setItems(card.id, itemsOf(card.id).filter((x) => x.id !== id))}
           onEditCard={() => { setOpenId(null); setForm(card.id) }}

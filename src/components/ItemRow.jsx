@@ -28,22 +28,24 @@ export default function ItemRow({ item, onSave, onRemove, onTogglePaid, fallback
           onKeyDown={(e) => e.key === 'Escape' && setEditing(false)}
           className="space-y-2"
         >
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <input
               autoFocus value={name} onChange={(e) => setName(e.target.value)}
               placeholder={fallbackName} aria-label="Nome"
-              className="min-w-0 flex-1 rounded-lg border border-line px-3 py-2"
+              className="min-w-0 w-full rounded-lg border border-line bg-bg px-3 py-2 focus:border-accent focus:outline-none sm:flex-1"
             />
             <NumberField
               value={value} onChange={setValue} prefix="R$" aria-label="Valor"
-              className="w-28 rounded-lg border border-line px-3 py-2"
+              className="w-full rounded-lg border border-line px-3 py-2 sm:w-32 sm:shrink-0"
             />
           </div>
-          <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setEditing(false)} className="rounded-lg px-3 py-1 text-muted hover:bg-line">
+          <div className="flex flex-wrap justify-end gap-2">
+            <button type="button" onClick={() => setEditing(false)} className="rounded-lg px-3 py-1.5 text-sm text-muted hover:bg-line">
               Cancelar
             </button>
-            <button className="rounded-lg bg-accent px-4 py-1 font-semibold text-bg">Salvar</button>
+            <button className="rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-bg">
+              Salvar
+            </button>
           </div>
         </form>
       </li>

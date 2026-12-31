@@ -60,6 +60,54 @@ export async function deleteCard(id) {
   if (error) throw error
 }
 
+// --- Metas ---
+export async function loadGoals() {
+  const { data, error } = await supabase
+    .from('goals')
+    .select('id, name, target, saved_manual, link_field, year')
+    .order('created_at', { ascending: true })
+  if (error) throw error
+  return (data || []).map((g) => ({
+    id: g.id,
+    name: g.name,
+    target: Number(g.target) || 0,
+    savedManual: Number(g.saved_manual) || 0,
+    linkField: g.link_field || 'none',
+    year: Number(g.year) || new Date().getFullYear(),
+  }))
+}
+
+export async function insertGoal(goal) {
+  const user_id = await getUserId()
+  const { error } = await supabase.from('goals').insert({
+    id: goal.id,
+    user_id,
+    name: goal.name,
+    target: Number(goal.target) || 0,
+    saved_manual: Number(goal.savedManual) || 0,
+    link_field: goal.linkField || 'none',
+    year: Number(goal.year) || new Date().getFullYear(),
+  })
+  if (error) throw error
+}
+
+export async function updateGoal(id, patch) {
+  const row = {}
+  if ('name' in patch) row.name = patch.name
+  if ('target' in patch) row.target = Number(patch.target) || 0
+  if ('savedManual' in patch) row.saved_manual = Number(patch.savedManual) || 0
+  if ('linkField' in patch) row.link_field = patch.linkField || 'none'
+  if ('year' in patch) row.year = Number(patch.year) || new Date().getFullYear()
+
+  const { error } = await supabase.from('goals').update(row).eq('id', id)
+  if (error) throw error
+}
+
+export async function deleteGoal(id) {
+  const { error } = await supabase.from('goals').delete().eq('id', id)
+  if (error) throw error
+}
+
 // --- Meses, fixos e lançamentos ---
 export async function loadMonths() {
   const [monthsRes, fixedRes, entriesRes] = await Promise.all([
@@ -271,7 +319,6 @@ export async function importLocalData() {
   const user_id = await getUserId()
   const { cards, months, summary: localSummary } = readLocalBackup()
 
-  // 1. Cartões (upsert evita duplicar se clicar mais de uma vez)
   if (cards.length > 0) {
     const cardRows = cards.map((c) => ({
       id: c.id,
@@ -331,7 +378,6 @@ export async function importLocalData() {
     }
   }
 
-  // 2. Meses
   if (monthRows.length > 0) {
     const { error } = await supabase
       .from('months')
@@ -339,7 +385,6 @@ export async function importLocalData() {
     if (error) throw error
   }
 
-  // 3. Fixos
   if (fixedRows.length > 0) {
     const { error } = await supabase
       .from('fixed_items')
@@ -347,7 +392,6 @@ export async function importLocalData() {
     if (error) throw error
   }
 
-  // 4. Lançamentos dos cartões
   if (entryRows.length > 0) {
     const { error } = await supabase
       .from('entries')
@@ -355,7 +399,6 @@ export async function importLocalData() {
     if (error) throw error
   }
 
-  // 5. Relê do Supabase para conferir se os totais batem
   const [remoteCards, remoteMonths] = await Promise.all([loadCards(), loadMonths()])
   const remoteSummary = summarizeData(remoteCards, remoteMonths)
 
