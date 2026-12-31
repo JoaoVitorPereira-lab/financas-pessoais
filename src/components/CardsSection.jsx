@@ -5,6 +5,13 @@ import CardLogo from './CardLogo'
 import ImportPdfButton from './ImportPdfButton'
 import { brl, sum, textOn } from '../utils'
 
+// Mantém estornos/abatimentos (valores negativos) sempre no topo da lista
+const sortWithCreditsFirst = (list = []) => {
+  const credits = list.filter((it) => Number(it.value) < 0)
+  const expenses = list.filter((it) => Number(it.value) >= 0)
+  return [...credits, ...expenses]
+}
+
 export default function CardsSection({
   monthLabel,
   entries,
@@ -29,14 +36,19 @@ export default function CardsSection({
 
   const card = cards.find((c) => c.id === openId)
   const editing = cards.find((c) => c.id === form)
-  const itemsOf = (id) => entries[id] ?? []
+  const rawItemsOf = (id) => entries[id] ?? []
+  const itemsOf = (id) => sortWithCreditsFirst(rawItemsOf(id))
   const setItems = (id, items) => update({ entries: { ...entries, [id]: items } })
 
   const handleAddEntry = (cardId, item) => {
     if (item.installments && item.installments > 1) {
       addCardEntries(cardId, item)
     } else {
-      setItems(cardId, [...itemsOf(cardId), item])
+      const nextList =
+        Number(item.value) < 0
+          ? [item, ...rawItemsOf(cardId)]
+          : [...rawItemsOf(cardId), item]
+      setItems(cardId, nextList)
     }
   }
 
@@ -98,8 +110,8 @@ export default function CardsSection({
               <CardLogo card={c} />
               <p className="font-bold">{c.name}</p>
             </div>
-            <p className="mt-6 text-2xl font-extrabold">{brl(sum(itemsOf(c.id)))}</p>
-            <p className="text-sm opacity-90">{itemsOf(c.id).length} lançamentos · toque para adicionar</p>
+            <p className="mt-6 text-2xl font-extrabold">{brl(sum(rawItemsOf(c.id)))}</p>
+            <p className="text-sm opacity-90">{rawItemsOf(c.id).length} lançamentos · toque para adicionar</p>
           </button>
         ))}
         <button
@@ -116,8 +128,8 @@ export default function CardsSection({
           items={itemsOf(card.id)}
           monthLabel={monthLabel}
           onAdd={(item) => handleAddEntry(card.id, item)}
-          onEdit={(updated) => setItems(card.id, itemsOf(card.id).map((x) => (x.id === updated.id ? updated : x)))}
-          onRemove={(id) => setItems(card.id, itemsOf(card.id).filter((x) => x.id !== id))}
+          onEdit={(updated) => setItems(card.id, rawItemsOf(card.id).map((x) => (x.id === updated.id ? updated : x)))}
+          onRemove={(id) => setItems(card.id, rawItemsOf(card.id).filter((x) => x.id !== id))}
           onEditCard={() => { setOpenId(null); setForm(card.id) }}
           onClose={() => setOpenId(null)}
         />

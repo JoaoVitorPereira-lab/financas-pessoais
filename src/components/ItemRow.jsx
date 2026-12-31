@@ -47,7 +47,7 @@ export default function ItemRow({ item, onSave, onRemove, onTogglePaid, fallback
               type="button"
               onClick={() => setKind('expense')}
               className={`rounded-md px-2.5 py-1 transition ${
-                kind === 'expense' ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'
+                kind === 'expense' ? 'bg-accent text-bg shadow-sm' : 'text-muted'
               }`}
             >
               Gasto
@@ -56,7 +56,7 @@ export default function ItemRow({ item, onSave, onRemove, onTogglePaid, fallback
               type="button"
               onClick={() => setKind('credit')}
               className={`rounded-md px-2.5 py-1 transition ${
-                kind === 'credit' ? 'bg-accent/15 text-accent shadow-sm' : 'text-muted hover:text-ink'
+                kind === 'credit' ? 'bg-accent text-bg shadow-sm' : 'text-muted'
               }`}
             >
               + Abatimento
@@ -127,21 +127,21 @@ export default function ItemRow({ item, onSave, onRemove, onTogglePaid, fallback
           />
         )}
         <div className="min-w-0">
-          <span className={`block truncate ${item.paid ? 'text-muted line-through' : ''}`}>
-            {item.name || fallbackName}
-          </span>
-          <div className="flex flex-wrap items-center gap-1">
+          <div className="flex items-center gap-1.5">
             {isNegative && (
-              <span className="inline-block rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold text-accent">
+              <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-bg">
                 Abatimento
               </span>
             )}
-            {item.category && item.category !== 'outros' && (
-              <span className="inline-block rounded-full bg-bg px-2 py-0.5 text-[11px] text-muted">
-                {categoryLabel(item.category)}
-              </span>
-            )}
+            <span className={`block truncate ${item.paid ? 'text-muted line-through' : ''}`}>
+              {item.name || fallbackName}
+            </span>
           </div>
+          {item.category && item.category !== 'outros' && (
+            <span className="inline-block rounded-full bg-bg px-2 py-0.5 text-[11px] text-muted">
+              {categoryLabel(item.category)}
+            </span>
+          )}
         </div>
       </div>
       <span className="flex shrink-0 items-center gap-1">
