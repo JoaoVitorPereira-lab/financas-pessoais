@@ -114,6 +114,40 @@ export default function useFinance() {
     })
   }
 
+  // Importa vários lançamentos de uma fatura PDF de uma vez no mês aberto
+  const importCardEntries = (cardId, items) => {
+    if (!cardId || !Array.isArray(items) || !items.length) return
+    const current = monthsRef.current[k] ?? emptyMonth()
+    const existingList = current.entries?.[cardId] ?? []
+
+    const newEntries = items.map((it) => {
+      const baseName = (it.name || 'Compra').trim()
+      const label = it.installment ? `${baseName} (${it.installment})` : baseName
+      return {
+        id: uid(),
+        name: label,
+        value: Number(it.value) || 0,
+        category: it.category || 'outros',
+      }
+    })
+
+    const nextEntries = {
+      ...current.entries,
+      [cardId]: [...existingList, ...newEntries],
+    }
+
+    const nextMonth = { ...current, entries: nextEntries }
+    const nextMonths = { ...monthsRef.current, [k]: nextMonth }
+    monthsRef.current = nextMonths
+    setMonths(nextMonths)
+    setError(null)
+
+    saveMonthPatch(k, nextMonth, { entries: nextEntries }).catch((err) => {
+      console.error('Erro ao importar fatura:', err)
+      setError(err.message || 'Erro ao salvar lançamentos importados.')
+    })
+  }
+
   // Navega N meses (use -1, 1, -12, 12)
   const go = (delta) =>
     setCursor(({ y, m }) => {
@@ -121,5 +155,16 @@ export default function useFinance() {
       return { y: Math.floor(n / 12), m: n % 12 }
     })
 
-  return { months, loading, error, cursor, setCursor, data, update, addCardEntries, go }
+  return {
+    months,
+    loading,
+    error,
+    cursor,
+    setCursor,
+    data,
+    update,
+    addCardEntries,
+    importCardEntries,
+    go,
+  }
 }

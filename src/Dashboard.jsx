@@ -25,6 +25,7 @@ export default function Dashboard({ theme, onToggleTheme, email, onSignOut }) {
     data,
     update,
     addCardEntries,
+    importCardEntries,
     go,
   } = useFinance()
   const {
@@ -94,9 +95,15 @@ export default function Dashboard({ theme, onToggleTheme, email, onSignOut }) {
             <>
               <Summary monthName={monthName} data={data} update={update} cards={cards} />
               <CardsSection
-                monthLabel={monthLabel} entries={data.entries} update={update}
+                monthLabel={monthLabel}
+                entries={data.entries}
+                update={update}
                 addCardEntries={addCardEntries}
-                cards={cards} addCard={addCard} editCard={editCard} removeCard={removeCard}
+                importCardEntries={importCardEntries}
+                cards={cards}
+                addCard={addCard}
+                editCard={editCard}
+                removeCard={removeCard}
               />
               <div className="grid items-start gap-8 md:grid-cols-2">
                 <SplitSection data={data} update={update} cards={cards} />

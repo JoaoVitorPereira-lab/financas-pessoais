@@ -8,6 +8,18 @@ export const config = {
 
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.6-flash'
 
+const ALLOWED_CATEGORIES = new Set([
+  'outros',
+  'alimentacao',
+  'moradia',
+  'transporte',
+  'assinaturas',
+  'saude',
+  'educacao',
+  'lazer',
+  'compras',
+])
+
 const PROMPT = `
 Você é um leitor especialista em faturas de cartão de crédito brasileiras (especialmente Banco Inter e Mercado Pago).
 Analise o PDF da fatura anexada e extraia APENAS os lançamentos de compras/despesas reais da fatura atual.
@@ -20,11 +32,11 @@ Regras:
   - "name": nome limpo do estabelecimento/descrição (sem códigos internos longos).
   - "value": número decimal positivo em reais (ex: 45.90, usando ponto).
   - "installment": string da parcela se houver (ex: "2/6"), ou "" se for à vista.
-  - "category": uma sugestão curta em português (ex: "Alimentação", "Transporte", "Mercado", "Assinaturas", "Saúde", "Lazer", "Compras", "Outros").
+  - "category": exatamente UM destes IDs em minúsculo e sem acento: "outros", "alimentacao", "moradia", "transporte", "assinaturas", "saude", "educacao", "lazer", "compras".
 
 Retorne SOMENTE um array JSON válido, sem markdown, sem crases e sem explicações extras.
 Exemplo:
-[{"date":"2026-12-10","name":"iFood","value":42.9,"installment":"","category":"Alimentação"}]
+[{"date":"2026-12-10","name":"iFood","value":42.9,"installment":"","category":"alimentacao"}]
 `.trim()
 
 export default async function handler(req, res) {
@@ -101,13 +113,16 @@ export default async function handler(req, res) {
 
     const normalized = items
       .filter((it) => it && typeof it.name === 'string' && Number.isFinite(Number(it.value)))
-      .map((it) => ({
-        date: typeof it.date === 'string' ? it.date : '',
-        name: it.name.trim(),
-        value: Math.abs(Number(it.value)),
-        installment: typeof it.installment === 'string' ? it.installment.trim() : '',
-        category: typeof it.category === 'string' && it.category.trim() ? it.category.trim() : 'Outros',
-      }))
+      .map((it) => {
+        const rawCat = String(it.category || 'outros').trim().toLowerCase()
+        return {
+          date: typeof it.date === 'string' ? it.date : '',
+          name: it.name.trim(),
+          value: Math.abs(Number(it.value)),
+          installment: typeof it.installment === 'string' ? it.installment.trim() : '',
+          category: ALLOWED_CATEGORIES.has(rawCat) ? rawCat : 'outros',
+        }
+      })
 
     return res.status(200).json({ items: normalized })
   } catch (err) {

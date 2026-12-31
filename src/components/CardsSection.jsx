@@ -1,12 +1,31 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import CardModal from './CardModal'
 import CardForm from './CardForm'
 import CardLogo from './CardLogo'
+import ImportPdfButton from './ImportPdfButton'
 import { brl, sum, textOn } from '../utils'
 
-export default function CardsSection({ monthLabel, entries, update, addCardEntries, cards, addCard, editCard, removeCard }) {
+export default function CardsSection({
+  monthLabel,
+  entries,
+  update,
+  addCardEntries,
+  importCardEntries,
+  cards,
+  addCard,
+  editCard,
+  removeCard,
+}) {
   const [openId, setOpenId] = useState(null)
   const [form, setForm] = useState(null) // null | 'new' | id do cartão em edição
+  const [importCardId, setImportCardId] = useState(cards[0]?.id ?? '')
+  const [importMsg, setImportMsg] = useState('')
+
+  useEffect(() => {
+    if (!cards.some((c) => c.id === importCardId)) {
+      setImportCardId(cards[0]?.id ?? '')
+    }
+  }, [cards, importCardId])
 
   const card = cards.find((c) => c.id === openId)
   const editing = cards.find((c) => c.id === form)
@@ -21,6 +40,16 @@ export default function CardsSection({ monthLabel, entries, update, addCardEntri
     }
   }
 
+  const handleImportPdf = (selectedItems) => {
+    if (!importCardId || !selectedItems.length) return
+    const targetCard = cards.find((c) => c.id === importCardId)
+    importCardEntries(importCardId, selectedItems)
+    setImportMsg(
+      `${selectedItems.length} ${selectedItems.length === 1 ? 'lançamento importado' : 'lançamentos importados'} em ${targetCard?.name || 'cartão'}.`
+    )
+    setTimeout(() => setImportMsg(''), 4000)
+  }
+
   const saveForm = (values) => {
     if (form === 'new') addCard(values)
     else editCard(form, values)
@@ -29,11 +58,39 @@ export default function CardsSection({ monthLabel, entries, update, addCardEntri
 
   return (
     <section id="cartoes" className="scroll-mt-32 space-y-3">
-      <h2 className="text-lg font-bold">Cartões</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-bold">Cartões</h2>
+
+        {cards.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={importCardId}
+              onChange={(e) => setImportCardId(e.target.value)}
+              aria-label="Cartão para importar fatura"
+              className="rounded-lg border border-line bg-surface px-2.5 py-2 text-xs text-ink focus:border-accent focus:outline-none sm:text-sm"
+            >
+              {cards.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            <ImportPdfButton onImport={handleImportPdf} />
+          </div>
+        )}
+      </div>
+
+      {importMsg && (
+        <p className="rounded-lg bg-accent/10 px-3 py-2 text-sm text-accent">
+          {importMsg}
+        </p>
+      )}
+
       <div className="grid gap-3 sm:grid-cols-3">
         {cards.map((c) => (
           <button
-            key={c.id} onClick={() => setOpenId(c.id)}
+            key={c.id}
+            onClick={() => setOpenId(c.id)}
             className="rounded-2xl p-5 text-left transition active:scale-95"
             style={{ background: c.color, color: textOn(c.color) }}
           >
@@ -68,7 +125,8 @@ export default function CardsSection({ monthLabel, entries, update, addCardEntri
 
       {form && (
         <CardForm
-          key={form} card={editing}
+          key={form}
+          card={editing}
           onSave={saveForm}
           onDelete={() => { removeCard(form); setForm(null) }}
           onClose={() => setForm(null)}
