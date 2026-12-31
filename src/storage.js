@@ -116,11 +116,11 @@ export async function loadMonths() {
       .select('ym, salary, vr, split, invested, saved, travel'),
     supabase
       .from('fixed_items')
-      .select('id, ym, name, value, paid')
+      .select('id, ym, name, value, paid, category')
       .order('created_at', { ascending: true }),
     supabase
       .from('entries')
-      .select('id, ym, card_id, name, value')
+      .select('id, ym, card_id, name, value, category')
       .order('created_at', { ascending: true }),
   ])
 
@@ -162,6 +162,7 @@ export async function loadMonths() {
       name: item.name,
       value: Number(item.value) || 0,
       paid: Boolean(item.paid),
+      category: item.category || 'outros',
     })
   }
 
@@ -172,6 +173,7 @@ export async function loadMonths() {
       id: entry.id,
       name: entry.name,
       value: Number(entry.value) || 0,
+      category: entry.category || 'outros',
     })
   }
 
@@ -221,6 +223,7 @@ export async function saveMonthPatch(ym, fullMonth, patch = {}) {
       name: item.name,
       value: Number(item.value) || 0,
       paid: Boolean(item.paid),
+      category: item.category || 'outros',
     }))
     if (rows.length > 0) {
       const { error: insErr } = await supabase.from('fixed_items').insert(rows)
@@ -246,6 +249,7 @@ export async function saveMonthPatch(ym, fullMonth, patch = {}) {
           card_id: cardId,
           name: item.name,
           value: Number(item.value) || 0,
+          category: item.category || 'outros',
         })
       }
     }
@@ -360,6 +364,7 @@ export async function importLocalData() {
         name: item.name,
         value: Number(item.value) || 0,
         paid: Boolean(item.paid),
+        category: item.category || 'outros',
       })
     }
 
@@ -373,6 +378,7 @@ export async function importLocalData() {
           card_id: cardId,
           name: item.name,
           value: Number(item.value) || 0,
+          category: item.category || 'outros',
         })
       }
     }

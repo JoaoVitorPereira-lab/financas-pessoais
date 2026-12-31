@@ -1,22 +1,31 @@
 import { useState } from 'react'
 import NumberField from './NumberField'
+import { EXPENSE_CATEGORIES, categoryLabel, isPresetCategory } from '../categories'
 import { brl } from '../utils'
 
 export default function ItemRow({ item, onSave, onRemove, onTogglePaid, fallbackName = 'Gasto', requireName = false }) {
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(item.name)
   const [value, setValue] = useState(item.value)
+  const [category, setCategory] = useState('outros')
+  const [customCategory, setCustomCategory] = useState('')
 
   const start = () => {
+    const current = item.category || 'outros'
+    const preset = isPresetCategory(current)
     setName(item.name)
     setValue(item.value)
+    setCategory(preset ? current : 'outros')
+    setCustomCategory(preset ? '' : current)
     setEditing(true)
   }
 
   const save = (e) => {
     e.preventDefault()
     if (!value || (requireName && !name.trim())) return
-    onSave({ ...item, name: name.trim(), value })
+    const finalCategory =
+      category === 'outros' ? customCategory.trim() || 'outros' : category
+    onSave({ ...item, name: name.trim(), value, category: finalCategory })
     setEditing(false)
   }
 
@@ -39,13 +48,40 @@ export default function ItemRow({ item, onSave, onRemove, onTogglePaid, fallback
               className="w-full rounded-lg border border-line px-3 py-2 sm:w-32 sm:shrink-0"
             />
           </div>
-          <div className="flex flex-wrap justify-end gap-2">
-            <button type="button" onClick={() => setEditing(false)} className="rounded-lg px-3 py-1.5 text-sm text-muted hover:bg-line">
-              Cancelar
-            </button>
-            <button className="rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-bg">
-              Salvar
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                aria-label="Categoria"
+                className="rounded-lg border border-line bg-bg px-2.5 py-1.5 text-sm text-ink focus:border-accent focus:outline-none"
+              >
+                {EXPENSE_CATEGORIES.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+
+              {category === 'outros' && (
+                <input
+                  value={customCategory}
+                  onChange={(e) => setCustomCategory(e.target.value)}
+                  placeholder="Nome da categoria"
+                  aria-label="Nome da categoria personalizada"
+                  className="w-full rounded-lg border border-line bg-bg px-2.5 py-1.5 text-sm text-ink focus:border-accent focus:outline-none sm:w-44"
+                />
+              )}
+            </div>
+
+            <div className="ml-auto flex gap-2">
+              <button type="button" onClick={() => setEditing(false)} className="rounded-lg px-3 py-1.5 text-sm text-muted hover:bg-line">
+                Cancelar
+              </button>
+              <button className="rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-bg">
+                Salvar
+              </button>
+            </div>
           </div>
         </form>
       </li>
@@ -64,9 +100,16 @@ export default function ItemRow({ item, onSave, onRemove, onTogglePaid, fallback
             className="h-4 w-4 shrink-0 cursor-pointer accent-[#0E7A53]"
           />
         )}
-        <span className={`min-w-0 truncate ${item.paid ? 'text-muted line-through' : ''}`}>
-          {item.name || fallbackName}
-        </span>
+        <div className="min-w-0">
+          <span className={`block truncate ${item.paid ? 'text-muted line-through' : ''}`}>
+            {item.name || fallbackName}
+          </span>
+          {item.category && item.category !== 'outros' && (
+            <span className="inline-block rounded-full bg-bg px-2 py-0.5 text-[11px] text-muted">
+              {categoryLabel(item.category)}
+            </span>
+          )}
+        </div>
       </div>
       <span className="flex shrink-0 items-center gap-1">
         <span className={`mr-1 whitespace-nowrap text-sm sm:mr-2 sm:text-base ${item.paid ? 'text-muted' : ''}`}>

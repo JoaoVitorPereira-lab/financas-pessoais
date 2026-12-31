@@ -11,9 +11,18 @@ export default function FixedSection({ fixed, update }) {
   // Só mostra sugestões que ainda não estão na lista
   const missing = SUGGESTIONS.filter((s) => !fixed.some((f) => f.name === s.name))
 
-  const addSuggestion = (s) => update({ fixed: [...fixed, { id: uid(), ...s }] })
+  const addSuggestion = (s) =>
+    update({
+      fixed: [...fixed, { id: uid(), category: 'assinaturas', ...s, paid: false }],
+    })
+
   const addAll = () =>
-    update({ fixed: [...fixed, ...missing.map((s) => ({ id: uid(), ...s }))] })
+    update({
+      fixed: [
+        ...fixed,
+        ...missing.map((s) => ({ id: uid(), category: 'assinaturas', ...s, paid: false })),
+      ],
+    })
 
   return (
     <section id="fixos" className="scroll-mt-32 space-y-3">
@@ -22,7 +31,7 @@ export default function FixedSection({ fixed, update }) {
         <span className="text-sm text-muted">{brl(total * 12)}/ano</span>
       </div>
 
-      <div className="space-y-4 rounded-2xl bg-surface p-5">
+      <div className="space-y-4 rounded-2xl bg-surface p-4 sm:p-5">
         {missing.length > 0 && (
           <div className="space-y-2">
             <div className="flex items-center justify-between">
@@ -50,7 +59,7 @@ export default function FixedSection({ fixed, update }) {
           <p className="mb-2 text-sm text-muted">Outro gasto fixo</p>
           <AddForm
             requireName placeholder="Nome"
-            onAdd={(item) => update({ fixed: [...fixed, item] })}
+            onAdd={(item) => update({ fixed: [...fixed, { ...item, paid: false }] })}
           />
         </div>
 

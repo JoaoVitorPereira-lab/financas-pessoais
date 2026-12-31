@@ -4,16 +4,16 @@ export const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho
 export const COLOR_OPTIONS = ['#009EE3', '#FF7A00', '#21C25E', '#8A05BE', '#E5254A', '#F5C518', '#1F2937', '#0E7A53']
 
 export const SUGGESTIONS = [
-  { name: 'Crédito', value: 30 },
-  { name: 'Cabelo', value: 70 },
-  { name: 'Paramount+', value: 25 },
-  { name: 'Meli+', value: 10 },
-  { name: 'Youtube', value: 17 },
-  { name: 'Jiu Jitsu', value: 130 },
-  { name: 'Contas de casa', value: 160 },
-  { name: 'Dieta', value: 500 },
-  { name: 'Almoço', value: 400 },
-  { name: 'Carne', value: 300 },
+  { name: 'Mãe', value: 65, category: 'Agiota' },
+  { name: 'Cabelo', value: 70, category: 'saude' },
+  { name: 'Contas de casa', value: 160, category: 'moradia' },
+  { name: 'Dieta', value: 500, category: 'alimentacao' },
+  { name: 'Uber', value: 80, category: 'transporte' },
+  { name: 'Crédito', value: 30, category: 'assinaturas' },
+  { name: 'Paramount+', value: 25, category: 'assinaturas' },
+  { name: 'Meli+', value: 10, category: 'assinaturas' },
+  { name: 'Youtube', value: 17, category: 'assinaturas' },
+  { name: 'Jiu Jitsu', value: 130, category: 'saude' },
 ]
 
 export const SPLIT_LABELS = {

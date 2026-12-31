@@ -85,6 +85,7 @@ export default function useFinance() {
         id: uid(),
         name: count > 1 ? `${baseName} (${i + 1}/${count})` : baseName,
         value: cents / 100,
+        category: item.category || 'outros',
       }
 
       const nextMonth = {

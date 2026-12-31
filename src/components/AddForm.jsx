@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import NumberField from './NumberField'
+import { EXPENSE_CATEGORIES } from '../categories'
 import { brl, uid } from '../utils'
 
 export default function AddForm({
@@ -7,23 +8,32 @@ export default function AddForm({
   placeholder = 'Descrição (opcional)',
   requireName = false,
   allowInstallments = false,
+  defaultCategory = 'outros',
   children,
 }) {
   const [name, setName] = useState('')
   const [value, setValue] = useState(0)
+  const [category, setCategory] = useState(defaultCategory)
+  const [customCategory, setCustomCategory] = useState('')
   const [installments, setInstallments] = useState(1)
 
   const submit = (e) => {
     e.preventDefault()
     if (!value || (requireName && !name.trim())) return
+    const finalCategory =
+      category === 'outros' ? customCategory.trim() || 'outros' : category
+
     onAdd({
       id: uid(),
       name: name.trim(),
       value,
+      category: finalCategory,
       ...(allowInstallments && installments > 1 ? { installments } : {}),
     })
     setName('')
     setValue(0)
+    setCategory(defaultCategory)
+    setCustomCategory('')
     setInstallments(1)
   }
 
@@ -46,29 +56,57 @@ export default function AddForm({
         </div>
       </div>
 
-      {allowInstallments && (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <label className="flex items-center gap-2">
-            <span>Parcelas:</span>
+            <span>Categoria:</span>
             <select
-              value={installments}
-              onChange={(e) => setInstallments(Number(e.target.value))}
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
               className="rounded-lg border border-line bg-bg px-2 py-1 text-ink focus:border-accent focus:outline-none"
             >
-              {Array.from({ length: 24 }, (_, i) => i + 1).map((n) => (
-                <option key={n} value={n}>
-                  {n}x
+              {EXPENSE_CATEGORIES.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
                 </option>
               ))}
             </select>
           </label>
-          {installments > 1 && value > 0 && (
-            <span>
-              {installments}x de <strong className="text-ink">{brl(value / installments)}</strong> (lança nos próximos meses)
-            </span>
+
+          {category === 'outros' && (
+            <input
+              value={customCategory}
+              onChange={(e) => setCustomCategory(e.target.value)}
+              placeholder="Nome da categoria (opcional)"
+              aria-label="Nome da categoria personalizada"
+              className="w-full rounded-lg border border-line bg-bg px-2.5 py-1 text-ink focus:border-accent focus:outline-none sm:w-48"
+            />
+          )}
+
+          {allowInstallments && (
+            <label className="flex items-center gap-2">
+              <span>Parcelas:</span>
+              <select
+                value={installments}
+                onChange={(e) => setInstallments(Number(e.target.value))}
+                className="rounded-lg border border-line bg-bg px-2 py-1 text-ink focus:border-accent focus:outline-none"
+              >
+                {Array.from({ length: 24 }, (_, i) => i + 1).map((n) => (
+                  <option key={n} value={n}>
+                    {n}x
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
         </div>
-      )}
+
+        {allowInstallments && installments > 1 && value > 0 && (
+          <span>
+            {installments}x de <strong className="text-ink">{brl(value / installments)}</strong> (lança nos próximos meses)
+          </span>
+        )}
+      </div>
     </form>
   )
 }
