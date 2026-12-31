@@ -10,9 +10,14 @@ export default function AuthLayout({ title, subtitle, theme, onToggleTheme, chil
 
       <div className="w-full max-w-sm space-y-6 rounded-3xl border border-line bg-bg p-6 shadow-2xl sm:p-8">
         <div className="space-y-3 text-center">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-accent text-xl font-extrabold text-bg">
-            R$
-          </span>
+          <div className="flex flex-col items-center gap-1.5">
+            <img
+              src="/icon.png"
+              alt="Logo do NetUp"
+              className="h-16 w-16 rounded-2xl object-contain"
+            />
+            <span className="text-sm font-extrabold tracking-tight text-accent">NetUp</span>
+          </div>
           <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
           {subtitle && <p className="text-muted">{subtitle}</p>}
         </div>
